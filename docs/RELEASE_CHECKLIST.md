@@ -26,8 +26,9 @@ Mark each gate with evidence (a CI run URL or a test name), not intent.
 
 ## Release steps
 1. Confirm CI is green on the `master` commit being released, and record the run URL.
-2. `git tag -a v0.1.0a1 <sha> -m "ACM v0.1.0a1 private alpha"`, then `git push origin v0.1.0a1`. Requires owner approval.
-3. Record the tag, commit, CI run and known limits in a GitHub release marked **pre-release**, with no published assets.
+2. Confirm `version` in `pyproject.toml` matches the tag without its `v` prefix (e.g. `0.1.0a2` for `v0.1.0a2`). `v0.1.0a1` shipped with metadata `0.1.0a0` because this step was missing.
+3. `git tag -a v<version> <sha> -m "ACM v<version> private alpha"`, then `git push origin v<version>`. Requires owner approval.
+4. Record the tag, commit, CI run and known limits in a GitHub release marked **pre-release**, with no published assets.
 
 ## Rollback
 - **Code:** check out the previous tag or commit, then `pip install .` from it.
