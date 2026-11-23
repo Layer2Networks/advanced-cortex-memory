@@ -25,11 +25,12 @@ Memory content and sources, project/user scope boundaries, the audit trail, the 
 | Storage exhaustion / oversized prompt | 32,000-char content cap, 500-char source cap | `test_content_size_cap` | No per-project quota |
 | Prompt injection via memory (B2) | Content stored verbatim as data; every read returns `trust` (`untrusted` unless user-confirmed); `policy` category requires `user_confirmed` and `source_type='user'` | `test_untrusted_input_cannot_become_policy` | The adapter must surface `trust` to the model; the agent can still choose to obey text |
 | Silent overwrite of facts | `supersede()` creates a new version and marks the old one `superseded`; `history()` returns the chain | `test_supersede_preserves_history` | No conflict detection between independent memories |
-| Cross-scope read/write/delete | Every query filters by `user_id` and `project_id`, including supersede, history and audit | `test_cross_scope_*`, `test_scope_and_restart` | **Scope IDs are caller-supplied (B1).** See "Open" |
+| Cross-scope read/write/delete | Every query filters by `user_id` and `project_id`, including supersede, history and audit. The MCP adapter binds `user_id` from `ACM_USER_ID` or the OS account; no tool accepts it | `test_cross_scope_*`, `test_scope_and_restart`, `test_no_tool_accepts_user_identity`, `test_user_namespace_bound_by_server` | `ACM_USER_ID` is launch configuration, not authentication; `project_id` is still chosen per call within the bound user |
+| Audit log tampering | `audit_events` is hash-chained (schema v3): each row stores SHA-256 over the previous hash plus its own fields. `verify_audit_chain()` reports the first bad row; `audit_head()` returns the head and count to record outside the DB | `tests/test_audit_chain.py` (field edits, middle deletion, forged append, concurrent writers, v2→v3 backfill) | Anyone with file-write access can rebuild the whole chain, and deleting the newest rows leaves it internally valid. Both are detectable only against an externally recorded `audit_head()` |
 | Deleted data recoverable from disk | `PRAGMA secure_delete=ON`; FTS5 `secure-delete` (SQLite ≥ 3.44) or `optimize` after each delete on older SQLite; v2 migration runs `optimize` to purge older residue | `test_deleted_content_not_recoverable_from_file` (both paths) | Superseded versions are retained by design; backups and OS/disk snapshots are outside ACM's control |
 | Local disclosure of DB files (B3) | Parent dir 0700; db, `-wal`, `-shm` and backups chmod 0600 with umask 077 during open (POSIX) | `test_database_and_sidecars_private` (POSIX only) | No encryption at rest; Windows relies on profile ACLs |
 | Symlink redirection of DB (B3) | Refuses symlinks, including dangling ones | `test_dangling_symlink_refused` | Parent-directory symlinks not checked |
-| Unsafe migration (B4) | v1→v2 is additive; a non-empty DB is backed up to `<db>.bak-v1` first; a newer schema is refused | `test_v1_database_migrates_with_backup`, `test_newer_schema_rejected` | The backup keeps pre-migration residue; delete it after verifying the upgrade |
+| Unsafe migration (B4) | Each migration (v1→v2, v2→v3) is additive; a non-empty DB is backed up to `<db>.bak-v<N>` first; a newer schema is refused | `test_v1_database_migrates_with_backup`, `test_v2_database_migrates_and_backfills_chain`, `test_newer_schema_rejected` | Backups keep pre-migration residue; delete them after verifying the upgrade |
 
 ## Redaction design
 - It is conservative and covers: key/value pairs (`password=`, JSON `"secret": "…"`, YAML `token:`), Bearer and `Authorization:` headers, URL userinfo passwords, PEM private keys (including unterminated ones), GitHub, AWS access key, Slack, Stripe-style, Google API, `sk-` style LLM keys, npm tokens and JWTs.
@@ -38,12 +39,13 @@ Memory content and sources, project/user scope boundaries, the audit trail, the 
 - Allowlist tests (`NEGATIVE`) pin behavior for common non-secret text: policies, token buckets, Git SHAs, UUIDs, plain URLs.
 - Matched values are never logged or returned; only counts are kept.
 
-## Open (not in this branch)
-1. **Identity binding (P0, PR #7 follow-up):** the MCP adapter must take `user_id` from server-side configuration (`ACM_USER_ID` env or the OS account), not from tool arguments. Until then, any MCP caller can name any namespace.
-2. The adapter should expose `trust`, `source_type` and provenance in briefings and return the export tool (#2).
-3. Encryption at rest, a key rotation policy, and a tamper-evident (hash-chained) audit log.
-4. Validating `observed_at` as ISO-8601 and adding per-project quotas.
-5. An entropy-based secret detector, evaluated against a labelled corpus.
+## Open (tracked in #13)
+Done since the first draft: identity binding (#11), provenance in briefings and the export tool (#12), and the hash-chained audit log.
+1. Encryption at rest. The owner decision is OS full-disk encryption (BitLocker, FileVault, LUKS), documented as required for real data, plus a best-effort startup check.
+2. Validating `observed_at` as ISO-8601 and adding per-project quotas.
+3. An entropy-based secret detector, evaluated against a labelled corpus.
+4. Parent-directory symlink checks for the DB path.
+5. An independent security review and triage of its findings.
 
 ## Rollback
-The schema change is additive. To roll back: stop ACM, restore `<db>.bak-v1` over `<db>`, and check out the previous release. Data written after the upgrade is lost on rollback.
+Schema changes are additive. To roll back: stop ACM, restore the matching `<db>.bak-v<N>` over `<db>` (remove the `-wal`/`-shm` sidecars), and check out the previous release. Data written after the upgrade is lost on rollback.

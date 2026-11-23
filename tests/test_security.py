@@ -182,7 +182,7 @@ def test_v1_database_migrates_with_backup(tmp_path):
     conn.commit()
     conn.close()
     with MemoryStore(path) as db:
-        assert db.db.execute("SELECT version FROM schema_version").fetchone()[0] == 2
+        assert db.db.execute("SELECT version FROM schema_version").fetchone()[0] == 3
         row = db.list(user_id="u", project_id="p")[0]
         assert row["content"] == "legacy row" and row["version"] == 1 and row["trust"] == "untrusted"
         assert len(db.recall(user_id="u", project_id="p", query="legacy")) == 1

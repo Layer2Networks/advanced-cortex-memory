@@ -21,7 +21,7 @@ Mark each gate with evidence (a CI run URL or a test name), not intent.
 ## Privacy review (owner)
 - [ ] The repository is private and its history contains no real secrets. Run a secret scan over the full history before any visibility change.
 - [ ] Every credential-shaped test value is synthetic and assembled at runtime.
-- [ ] Known limits accepted for v0.1: no encryption at rest, a non-tamper-evident audit log, pattern-only redaction, and `ACM_USER_ID` as configuration rather than authentication. These are tracked in #13.
+- [ ] Known limits accepted: no encryption at rest inside ACM (OS disk encryption required), an audit chain that is tamper-evident only against an external head, pattern-only redaction, and `ACM_USER_ID` as configuration rather than authentication. These are tracked in #13.
 - [ ] An independent security review is scheduled (#13). It is not a v0.1 gate unless the owner makes it one.
 
 ## Release steps

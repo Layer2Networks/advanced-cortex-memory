@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from . import audit_chain
 from .redaction import redact, redact_secrets
 
 __all__ = [
@@ -26,7 +27,7 @@ __all__ = [
     "redact_secrets",
 ]
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 MAX_CONTENT_CHARS = 32_000
 MAX_SOURCE_CHARS = 500
 CATEGORIES = frozenset({"fact", "decision", "preference", "procedure",
@@ -113,6 +114,10 @@ class MemoryStore:
         if version < 2:
             self._backup(f"v{version}")
             self._migrate_v2()
+            version = 2
+        if version < 3:
+            self._backup(f"v{version}")
+            self._migrate_v3()
 
     def _backup(self, label: str) -> None:
         """Copy an existing, non-empty database before a schema change (rollback path)."""
@@ -185,6 +190,14 @@ class MemoryStore:
             # Purge index residue left by deletes made before secure-delete was enabled.
             self.db.execute("INSERT INTO memory_fts(memory_fts) VALUES('optimize')")
 
+    def _migrate_v3(self) -> None:
+        """Hash-chain the audit log. Additive: existing rows are chained in id order."""
+        with self.db:
+            self.db.execute("ALTER TABLE audit_events ADD COLUMN prev_hash TEXT")
+            self.db.execute("ALTER TABLE audit_events ADD COLUMN hash TEXT")
+            audit_chain.backfill(self.db)
+            self.db.execute("UPDATE schema_version SET version=3")
+
     def _enable_fts_secure_delete(self) -> None:
         """FTS5 keeps deleted tokens in index segments unless secure-delete is on (SQLite >= 3.44)."""
         try:
@@ -220,10 +233,13 @@ class MemoryStore:
 
     def _audit(self, user_id: str, project_id: str, action: str,
                memory_id: str | None, detail: str | None = None) -> None:
-        """Audit rows never contain memory content."""
-        self.db.execute(
+        """Audit rows never contain memory content. Always called after a data write in the same
+        transaction, so the write lock is held while the row is chained."""
+        cursor = self.db.execute(
             "INSERT INTO audit_events (at,user_id,project_id,action,memory_id,detail) VALUES (?,?,?,?,?,?)",
             (_now(), user_id, project_id, action, memory_id, detail))
+        assert cursor.lastrowid is not None
+        audit_chain.append(self.db, cursor.lastrowid)
 
     # ------------------------------------------------------------------ writes
     def save(self, *, user_id: str, project_id: str, content: str, source: str,
@@ -333,6 +349,14 @@ class MemoryStore:
         rows = self.db.execute("""SELECT at,action,memory_id,detail FROM audit_events
             WHERE user_id=? AND project_id=? ORDER BY id DESC LIMIT ?""", (user_id, project_id, limit))
         return [dict(r) for r in rows]
+
+    def verify_audit_chain(self) -> dict[str, Any]:
+        """Recompute the whole audit hash chain. Reveals no row contents, only ids and hashes."""
+        return audit_chain.verify(self.db)
+
+    def audit_head(self) -> dict[str, Any]:
+        """Chain head and length; record it outside the database to detect rewrites or truncation."""
+        return audit_chain.head(self.db)
 
     # ---------------------------------------------------------------- lifecycle
     def close(self) -> None:

@@ -34,7 +34,8 @@ Tools: `resolve_project`, `save_memory`, `recall_memory`, `list_memories`, `dele
 **Security limitations (do not expose to untrusted clients):**
 - `ACM_USER_ID` is configuration, not authentication. Anyone who can launch the process with a different value, or read the database file, can reach that namespace. Run only as a trusted single-user local process; multi-tenant use is prohibited until authentication is implemented.
 - Redaction is best-effort. Never submit real passwords, API keys or private keys.
-- No encryption at rest, audit chain, or backup purge is implemented yet.
+- No encryption at rest inside ACM; use OS full-disk encryption. Backups (`*.bak-v<N>`) are not purged automatically.
+- The audit log is hash-chained (`MemoryStore.verify_audit_chain()`). Record `audit_head()` outside the database if you need to detect a full rewrite or deleted recent entries.
 - Briefing ranks by category priority and recency, not by relevance to the current task. Token counts are estimates, not tokenizer-exact.
 - Do not install as a public or network-accessible service.
 
