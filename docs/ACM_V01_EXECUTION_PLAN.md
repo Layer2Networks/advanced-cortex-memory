@@ -7,7 +7,7 @@ Project: private `Layer2Networks/advanced-cortex-memory`. GitHub issues are auth
 - Inspect default branch, recent commits, file tree, dependencies/lockfiles, GitHub Actions, open/closed issues and PRs, reviews, branch protections and checks.
 - Read `README.md`, `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md` and `docs/PROJECT_MANAGEMENT.md` from `chore/acm-pm-setup` if not merged.
 - Evaluate PR #5 without merging. Determine status of #1 using merged implementation, tests and acceptance evidence; a closed issue alone is not sufficient.
-- Produce an evidence table with issue, implementation SHA, PR, checks, acceptance gaps, Monday status and next action. Do not alter Monday priorities or notes without verification.
+- Produce an evidence table with issue, implementation SHA, PR, checks, acceptance gaps, GitHub issue status and next action. Do not alter human-edited priorities or notes without verification.
 
 ## Phase 1: ACM-002 (#2) — MCP API review and completion (highest next engineering priority)
 Review existing PR #7, don't duplicate work. Confirm official MCP Python SDK integration and tool signatures for:
