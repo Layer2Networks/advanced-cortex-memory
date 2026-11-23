@@ -1,0 +1,70 @@
+"""MCP adapter tests using an isolated temporary database."""
+import asyncio
+
+import pytest
+from acm import server
+
+PROJECT = server.resolve_project("https://github.com/Layer2Networks/advanced-cortex-memory.git")
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    monkeypatch.setenv("ACM_DB_PATH", str(tmp_path / "isolated.db"))
+    monkeypatch.setenv("ACM_USER_ID", "owner")
+    return monkeypatch
+
+
+def test_mcp_tools_round_trip(env):
+    mid = server.save_memory(PROJECT, "Decision: SQLite FTS5", "unit test", "decision")
+    assert mid
+    assert len(server.recall_memory(PROJECT, "SQLite")) == 1
+    assert server.recall_memory("other-project", "SQLite") == []
+    briefing = server.get_project_briefing(PROJECT)
+    assert mid in briefing and "source=unit test" in briefing and "untrusted" in briefing
+    assert server.delete_memory(PROJECT, mid)
+    assert server.recall_memory(PROJECT, "SQLite") == []
+
+
+def test_briefing_limit_validation(env):
+    with pytest.raises(ValueError):
+        server.get_project_briefing("project", limit=0)
+
+
+def test_mcp_tool_registration():
+    names = {tool.name for tool in asyncio.run(server.mcp.list_tools())}
+    assert {"resolve_project", "save_memory", "recall_memory", "list_memories",
+            "delete_memory", "get_project_briefing"} <= names
+
+
+def test_no_tool_accepts_user_identity():
+    """Callers must not be able to choose the user namespace."""
+    for tool in asyncio.run(server.mcp.list_tools()):
+        props = set(tool.inputSchema.get("properties", {}))
+        assert not props & {"user_id", "user", "owner", "tenant"}, tool.name
+
+
+def test_user_namespace_bound_by_server(env):
+    env.setenv("ACM_USER_ID", "alice")
+    mid = server.save_memory(PROJECT, "alice private zebra", "test")
+    env.setenv("ACM_USER_ID", "mallory")  # a different launch configuration
+    assert server.recall_memory(PROJECT, "zebra") == []
+    assert server.list_memories(PROJECT) == []
+    assert "zebra" not in server.get_project_briefing(PROJECT)
+    assert not server.delete_memory(PROJECT, mid)
+    env.setenv("ACM_USER_ID", "alice")
+    assert len(server.recall_memory(PROJECT, "zebra")) == 1
+
+
+def test_os_account_fallback(env, monkeypatch):
+    monkeypatch.delenv("ACM_USER_ID")
+    monkeypatch.setattr(server.getpass, "getuser", lambda: "os-user")
+    assert server.bound_user_id() == "os-user"
+
+
+@pytest.mark.parametrize("bad", ["", "a b", "x" * 129, "../etc", "u;drop"])
+def test_invalid_identity_rejected(env, bad):
+    env.setenv("ACM_USER_ID", bad)
+    if bad == "":
+        env.setattr(server.getpass, "getuser", lambda: "")
+    with pytest.raises(RuntimeError):
+        server.bound_user_id()
