@@ -7,7 +7,7 @@ name = "advanced-cortex-memory"
 version = "0.1.0a0"
 description = "Private-first local memory engine for AI agents"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["mcp>=1.0,<3"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
@@ -17,3 +17,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[project.scripts]
+acm-memory = "acm.server:main"
