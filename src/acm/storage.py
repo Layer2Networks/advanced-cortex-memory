@@ -11,9 +11,9 @@ from typing import Any
 from uuid import uuid4
 
 _SECRET_PATTERNS = (
-    re.compile(r"(?i)\\b(?:password|passwd|api[_-]?key|access[_-]?token|secret)\\s*[:=]\\s*[^\\s,;]+"),
-    re.compile(r"(?i)\\bBearer\\s+[A-Za-z0-9._~+/-]+"),
-    re.compile(r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----[\\s\\S]*?-----END (?:[A-Z ]+ )?PRIVATE KEY-----"),
+    re.compile(r"(?i)\b(?:password|passwd|api[_-]?key|access[_-]?token|secret)\s*[:=]\s*[^\s,;]+"),
+    re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]+"),
+    re.compile(r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----[\s\S]*?-----END (?:[A-Z ]+ )?PRIVATE KEY-----"),
 )
 
 def redact_secrets(text: str) -> str:
@@ -27,9 +27,9 @@ def project_identity(remote_or_path: str) -> str:
     raw = remote_or_path.strip()
     if not raw:
         raise ValueError("Project identity cannot be empty")
-    raw = re.sub(r"^git@([^:]+):", r"https://\\1/", raw)
+    raw = re.sub(r"^git@([^:]+):", r"https://\1/", raw)
     raw = re.sub(r"^ssh://git@", "https://", raw)
-    raw = re.sub(r"\\.git$", "", raw.rstrip("/"))
+    raw = re.sub(r"\.git$", "", raw.rstrip("/"))
     if "://" in raw:
         from urllib.parse import urlsplit
         parts = urlsplit(raw)
@@ -131,7 +131,7 @@ class MemoryStore:
         self._scope(user_id, project_id)
         if not 1 <= limit <= 100:
             raise ValueError("Limit must be between 1 and 100")
-        terms = re.findall(r"[\\w]+", query, flags=re.UNICODE)
+        terms = re.findall(r"[\w]+", query, flags=re.UNICODE)
         if not terms:
             return []
         expression = " OR ".join('"' + term.replace('"', '""') + '"' for term in terms[:12])
