@@ -1,5 +1,7 @@
-from acm import MemoryStore, project_identity, redact_secrets
 import pytest
+
+from acm import MemoryStore, project_identity
+
 
 def test_identity_normalization():
     assert project_identity("git@github.com:Layer2Networks/advanced-cortex-memory.git") == project_identity("https://github.com/layer2networks/advanced-cortex-memory")

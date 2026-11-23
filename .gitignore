@@ -1,0 +1,23 @@
+# Python build and cache artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Local ACM data (never commit memory databases)
+*.db
+*.db-wal
+*.db-shm
+*.db.bak-*
+
+# Secrets
+.env
+.env.*
+
+# OS
+.DS_Store
