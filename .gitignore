@@ -21,3 +21,18 @@ dist/
 
 # OS
 .DS_Store
+
+# Ruflo: local runtime state and machine-specific setup (regenerate with `npx ruflo@3.80.1 init`).
+# Not shared: it holds absolute paths, auto-enables third-party plugins, and pre-approves npx commands.
+.claude-flow/
+.claude/settings.json
+.claude/settings.json.bak-*
+.claude/settings.local.json
+.claude/proven-config.json
+.claude/.proven-config-version
+.claude/skills/hooks-automation/
+.claude/skills/pair-programming/
+.claude/skills/skill-builder/
+.claude/skills/swarm-advanced/
+.claude/skills/swarm-orchestration/
+.claude/skills/verification-quality/
