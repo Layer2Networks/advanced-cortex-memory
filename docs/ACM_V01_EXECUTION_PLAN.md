@@ -1,7 +1,7 @@
 # ACM v0.1 — Claude Code and Ruflo detailed execution plan
 
 Status: engineering instructions for research, reviews and feature-branch implementation; **no autonomous merges or production release**.
-Project: private `Layer2Networks/advanced-cortex-memory`; Monday board 18441101509. GitHub issues are authoritative engineering identities.
+Project: private `Layer2Networks/advanced-cortex-memory`. GitHub issues are authoritative engineering identities.
 
 ## Phase 0: establish evidence baseline (required before edits)
 - Inspect default branch, recent commits, file tree, dependencies/lockfiles, GitHub Actions, open/closed issues and PRs, reviews, branch protections and checks.
@@ -47,12 +47,13 @@ Names are expected semantics; inspect existing implementation before proposing b
 ## Sequencing / assignment
 Ruflo coordinates issue dependencies and review queue, not an unchecked autonomous swarm. Claude Code inspects, implements, tests and opens focused PRs. Parallelize #3 research while #2 is under review. #4 final validation follows verified #2 and #3. #1 is evidence reconciliation, not automatically reopened.
 
-## GitHub/Monday reporting
-- Issue #1 SQLite foundation: reconcile existing closure with implementation, required checks and review evidence; flag ambiguity, do not reopen.
-- Issue #2 MCP API: keep In Review while PR pending; move only with evidence.
-- Issue #3 P0 security: Not Started until verified work begins; In Progress when actual commits/PR or documented work evidence exists.
-- Issue #4 CI/demo: Not Started until work evidence; passing isolated CI is not equivalent to v0.1 acceptance.
-- GitHub issue URL is unique identity; match Monday `GitHub Issue/PR URL` column and issue number in title. Default owner 121656620 unless verified assignee. Never duplicate or clobber human-edited priority/notes.
+## GitHub-only engineering reporting
+- Track work through GitHub issues, PRs, reviews, commits and CI evidence. Claude Code and Ruflo do not need access to any external project-management system.
+- Issue #1: verify closure evidence without reopening automatically.
+- Issue #2: verify merged MCP code against acceptance tests.
+- Issue #3: verify merged security changes against threat model and tests.
+- Issue #4: complete CI and private v0.1 demo validation.
+- Do not create duplicate issues or mark work complete without evidence.
 
 ## PR review checklist / acceptance
 Each PR must reference issue, explain scope, changes, trust boundaries, tests with results, check run URLs, dependency/license impact, migration/rollback, privacy and project isolation evidence. Block on secrets, unauthorized cross-scope access, untrusted instruction execution, broken deletion or unreviewed privileged behavior. No claim of completion without observed evidence.
