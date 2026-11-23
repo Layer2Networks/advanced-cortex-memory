@@ -11,8 +11,10 @@ Configure a supported stdio MCP client to execute `acm-memory` using an absolute
 
 Tools: `resolve_project`, `save_memory`, `recall_memory`, `list_memories`, `delete_memory`, `get_project_briefing`.
 
+**Identity:** the user namespace is fixed when the server starts. It comes from `ACM_USER_ID` in the client's server configuration, falling back to the OS account name, and must match `[A-Za-z0-9._@-]{1,128}`. Tools take no `user_id` argument, so an MCP caller cannot select another user's memories. `project_id` is chosen per call within that user's namespace.
+
 **Security limitations (do not expose to untrusted clients):**
-- This alpha uses caller-supplied user_id/project_id as *logical namespaces*, not authenticated identities. A client that can invoke the process can request another namespace. Run only as a trusted single-user local process; multi-tenant use is prohibited until authentication is implemented.
+- `ACM_USER_ID` is configuration, not authentication. Anyone who can launch the process with a different value, or read the database file, can reach that namespace. Run only as a trusted single-user local process; multi-tenant use is prohibited until authentication is implemented.
 - Redaction is best-effort. Never submit real passwords, API keys or private keys.
 - No encryption at rest, audit chain, or backup purge is implemented yet.
 - Briefing is a recent-memory summary, not relevance-ranked or policy-aware.
