@@ -1,4 +1,5 @@
 """Advanced Cortex Memory local storage foundation."""
-from .storage import MemoryStore, project_identity, redact_secrets
+from .redaction import redact, redact_secrets
+from .storage import MemoryStore, project_identity
 
-__all__ = ["MemoryStore", "project_identity", "redact_secrets"]
+__all__ = ["MemoryStore", "project_identity", "redact", "redact_secrets"]
