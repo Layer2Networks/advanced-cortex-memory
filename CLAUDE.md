@@ -24,3 +24,24 @@ Begin issue #3 security research and a separate reviewed feature branch for secr
 
 ## Deliverables
 (1) Current-state inventory; (2) PR #7 review with acceptance matrix; (3) issue #3 security threat model/tests; (4) issue #4 CI and two-session demo plan; (5) linked GitHub issue/PR evidence and concise owner go/no-go recommendation.
+
+## Build and test
+```bash
+python -m pip install -e ".[dev]"
+python -m ruff check src tests scripts && python -m mypy && python -m pytest -q
+python scripts/demo_two_sessions.py
+```
+Run these after every code change, and keep CI green before asking for review.
+
+## Code conventions
+- Read a file before editing it; prefer editing existing files to creating new ones.
+- Keep modules under 500 lines. Source goes in `src/`, tests in `tests/`, scripts in `scripts/` and docs in `docs/`; nothing new at the repository root.
+- Validate input at system boundaries (MCP tool arguments, imported content, file paths).
+- A `Co-Authored-By: Claude` commit trailer is permitted (owner preference).
+
+## Ruflo (optional local coordination tooling)
+Ruflo (`claude-flow` MCP server in `.mcp.json`, pinned to `ruflo@3.80.1`) may coordinate work, track tasks and hold scratch memory. It never authorizes an action; the rules above take precedence.
+- No unchecked autonomous swarms. Read-only research agents may run in parallel. Any agent that writes gets its own git worktree and an explicit, non-overlapping file scope, with one writer per worktree.
+- Ruflo memory, learning or "neural" components may suggest; they cannot change policy, merge, publish or widen their own permissions.
+- Do not start the Ruflo daemon unless the owner asks: it spawns headless sessions that consume tokens continuously.
+- Ruflo-generated local files (`.claude-flow/`, `.claude/settings.json`, generated skills) are gitignored and not shared. Regenerate them with `npx ruflo@3.80.1 init`.
