@@ -110,7 +110,7 @@ def test_untrusted_input_cannot_become_policy(store):
     assert row["trust"] == "untrusted" and row["verification_status"] == "unverified"
     pid = store.save(user_id="u", project_id="p", content="Never push to master", source="owner",
                      category="policy", source_type="user", user_confirmed=True)
-    policy = [r for r in store.list(user_id="u", project_id="p") if r["id"] == pid][0]
+    policy = next(r for r in store.list(user_id="u", project_id="p") if r["id"] == pid)
     assert policy["trust"] == "trusted"
 
 

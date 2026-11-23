@@ -1,18 +1,71 @@
 name: ACM Python Tests
 on:
   push:
-    branches: [master, "feat/**", "chore/**"]
-  pull_request:
-    branches: [master]
+    branches: [master, "feat/**", "fix/**", "chore/**", "docs/**"]
+  pull_request:  # any base, so stacked PRs are checked too
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Actions pinned to full commit SHAs (supply chain). Tag in the trailing comment.
 jobs:
   test:
+    # Locked, hash-verified dependencies on the reference platform (Linux, Python 3.11).
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
+      - name: Install locked dependencies (hashes required)
+        run: |
+          python -m pip install --require-hashes --no-deps -r requirements/ci-py311-linux.lock
+          python -m pip install --no-deps --no-build-isolation -e .
+          python -m pip check
+      - name: Lint
+        run: python -m ruff check src tests scripts
+      - name: Type check (strict)
+        run: python -m mypy
+      - name: Tests (offline)
+        run: python -m pytest -q
+      - name: Two-session demo (offline)
+        run: python scripts/demo_two_sessions.py
+
+  test-latest:
+    # Unlocked resolution on a newer Python: catches drift within the declared ranges.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
       - run: python -m pip install -e ".[dev]"
       - run: python -m pytest -q
+
+  fresh-install:
+    # Documented user install: a non-editable package without dev extras, run outside the source tree.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install as a user would
+        run: |
+          python -m venv /tmp/acm-venv
+          /tmp/acm-venv/bin/python -m pip install .
+          test -x /tmp/acm-venv/bin/acm-memory
+      - name: Demo against the installed package, not the source tree
+        working-directory: /tmp
+        run: |
+          cp "$GITHUB_WORKSPACE/scripts/demo_two_sessions.py" /tmp/demo.py
+          /tmp/acm-venv/bin/python -c "import acm, sys; assert 'site-packages' in acm.__file__, acm.__file__"
+          /tmp/acm-venv/bin/python /tmp/demo.py

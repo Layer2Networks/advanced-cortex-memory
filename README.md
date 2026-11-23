@@ -21,10 +21,24 @@ Enable users to move among AI agents without repeating project history. ACM stor
 - v0.4: learning feedback/evaluation, procedural memory, archive tiers.
 - v0.5: authenticated remote access, multi-device sync and optional dashboard.
 
-See [architecture](docs/ARCHITECTURE.md), [agent instructions](AGENTS.md) and [security](docs/SECURITY.md).
+See [architecture](docs/ARCHITECTURE.md), [agent instructions](AGENTS.md), [security](docs/SECURITY.md), [threat model](docs/THREAT_MODEL.md) and [MCP server](docs/MCP_PREVIEW.md).
 
 ## Status
-Architecture and planning. No working MCP implementation has been released.
+v0.1 private alpha: a local stdio MCP server for a **single trusted user**. Not released, not for network or multi-user use. See [release checklist](docs/RELEASE_CHECKLIST.md).
+
+## Quick start (Python 3.11+, offline after install)
+```bash
+python -m pip install .
+python scripts/demo_two_sessions.py   # two-session restart demo; exit code 0 = all checks passed
+```
+To use it from an MCP client, configure the client to launch `acm-memory` over stdio, using an absolute path. Set `ACM_USER_ID` in the server's environment; `ACM_DB_PATH` is optional and defaults to `~/.acm/memory.db`.
+
+## Development
+```bash
+python -m pip install -e ".[dev]"
+python -m ruff check src tests scripts && python -m mypy && python -m pytest -q
+```
+CI installs from the hash-locked `requirements/ci-py311-linux.lock`. To regenerate it after a dependency change, run this on Linux with Python 3.11: `pip-compile --generate-hashes --allow-unsafe --extra dev --strip-extras --no-emit-index-url -o requirements/ci-py311-linux.lock pyproject.toml`
 
 ## Licensing
 All rights reserved pending selection of an open-source license. Do not assume public redistribution permission.

@@ -1,0 +1,36 @@
+# ACM v0.1 Release Checklist (private alpha)
+
+A release here means tagging `v0.1.0a1` in this **private** repository for owner use. Public release, a license, packaging to PyPI and deployment are out of scope and need separate owner approval.
+
+## Gates
+Mark each gate with evidence (a CI run URL or a test name), not intent.
+
+| # | Gate | Evidence |
+|---|---|---|
+| 1 | Typed Python 3.11+, official MCP SDK, SQLite WAL + FTS5, migrations | `mypy --strict` in CI; schema v2 migration test |
+| 2 | Deterministic project identity and namespace isolation | `test_identity_normalization`; server-bound user (`test_user_namespace_bound_by_server`); demo step 3 |
+| 3 | MCP save, recall, list, delete, briefing, export | `tests/test_mcp_server.py`, `tests/test_export_briefing.py`; demo steps 1–2 |
+| 4 | Provenance, lifecycle, corrections, safe supersession | `test_supersede_preserves_history`, `test_untrusted_input_cannot_become_policy` |
+| 5 | Secrets redacted before persistence, indexing, logging and export | `tests/test_security.py`; demo "no secret bytes on disk" |
+| 6 | Deleted data not recoverable from the DB file | `test_deleted_content_not_recoverable_from_file`; demo "deleted note not recoverable" |
+| 7 | Offline automated tests, lint, types and CI green on `master` | `test`, `test-latest` and `fresh-install` jobs |
+| 8 | Verified fresh install and two-session resume demo | `fresh-install` job (non-editable install, demo run outside the source tree) |
+| 9 | Dependencies pinned and hash-verified; actions pinned to SHAs | `requirements/ci-py311-linux.lock`; workflow |
+| 10 | No production use, public release, model training or credential execution | owner confirmation |
+
+## Privacy review (owner)
+- [ ] The repository is private and its history contains no real secrets. Run a secret scan over the full history before any visibility change.
+- [ ] Every credential-shaped test value is synthetic and assembled at runtime.
+- [ ] Known limits accepted for v0.1: no encryption at rest, a non-tamper-evident audit log, pattern-only redaction, and `ACM_USER_ID` as configuration rather than authentication. These are tracked in #13.
+- [ ] An independent security review is scheduled (#13). It is not a v0.1 gate unless the owner makes it one.
+
+## Release steps
+1. Confirm CI is green on the `master` commit being released, and record the run URL.
+2. `git tag -a v0.1.0a1 <sha> -m "ACM v0.1.0a1 private alpha"`, then `git push origin v0.1.0a1`. Requires owner approval.
+3. Record the tag, commit, CI run and known limits in a GitHub release marked **pre-release**, with no published assets.
+
+## Rollback
+- **Code:** check out the previous tag or commit, then `pip install .` from it.
+- **Data, schema v2 to v1:** stop every ACM process, then replace `~/.acm/memory.db` with `memory.db.bak-v1`, which the v2 migration created. Memories written after the upgrade are lost. Remove the `-wal` and `-shm` sidecars before restarting.
+- **Client config:** remove the `acm-memory` entry from the MCP client configuration.
+- After a successful upgrade, delete `memory.db.bak-v1`: it can still hold content deleted before the upgrade.

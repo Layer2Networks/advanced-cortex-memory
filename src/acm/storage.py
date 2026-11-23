@@ -8,17 +8,23 @@ from __future__ import annotations
 
 import hashlib
 import os
-from pathlib import Path
 import re
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
 from .redaction import redact, redact_secrets
 
-__all__ = ["MemoryStore", "project_identity", "redact_secrets",
-           "CATEGORIES", "SOURCE_TYPES", "MAX_CONTENT_CHARS"]
+__all__ = [
+    "CATEGORIES",
+    "MAX_CONTENT_CHARS",
+    "SOURCE_TYPES",
+    "MemoryStore",
+    "project_identity",
+    "redact_secrets",
+]
 
 SCHEMA_VERSION = 2
 MAX_CONTENT_CHARS = 32_000
@@ -26,6 +32,8 @@ MAX_SOURCE_CHARS = 500
 CATEGORIES = frozenset({"fact", "decision", "preference", "procedure",
                         "observation", "task", "note", "policy"})
 SOURCE_TYPES = frozenset({"user", "agent", "tool", "import"})
+# Alias defined at module level: inside MemoryStore, `list` names the method, not the builtin.
+Rows = list[dict[str, Any]]
 _PROVENANCE_COLUMNS = ("id,category,content,source,source_type,confidence,verification_status,"
                        "lifecycle_state,version,supersedes_id,redaction_count,created_at,observed_at")
 
@@ -48,7 +56,7 @@ def project_identity(remote_or_path: str) -> str:
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _trust(row: dict[str, Any]) -> dict[str, Any]:
@@ -279,7 +287,7 @@ class MemoryStore:
         return deleted
 
     # ------------------------------------------------------------------- reads
-    def list(self, *, user_id: str, project_id: str, limit: int = 50) -> list[dict[str, Any]]:
+    def list(self, *, user_id: str, project_id: str, limit: int = 50) -> Rows:
         self._scope(user_id, project_id)
         if not 1 <= limit <= 500:
             raise ValueError("Limit must be between 1 and 500")
@@ -288,7 +296,7 @@ class MemoryStore:
             ORDER BY created_at DESC, id DESC LIMIT ?""", (user_id, project_id, limit))
         return [_trust(dict(r)) for r in rows]
 
-    def recall(self, *, user_id: str, project_id: str, query: str, limit: int = 20) -> list[dict[str, Any]]:
+    def recall(self, *, user_id: str, project_id: str, query: str, limit: int = 20) -> Rows:
         self._scope(user_id, project_id)
         if not 1 <= limit <= 100:
             raise ValueError("Limit must be between 1 and 100")
@@ -304,10 +312,10 @@ class MemoryStore:
             (expression, user_id, project_id, limit))
         return [_trust(dict(r)) for r in rows]
 
-    def history(self, *, user_id: str, project_id: str, memory_id: str) -> list[dict[str, Any]]:
+    def history(self, *, user_id: str, project_id: str, memory_id: str) -> Rows:
         """Version chain ending at memory_id, newest first, within scope only."""
         self._scope(user_id, project_id)
-        chain: list[dict[str, Any]] = []
+        chain: Rows = []
         current: str | None = memory_id
         while current and len(chain) < 1000:
             row = self.db.execute(f"""SELECT {_PROVENANCE_COLUMNS} FROM memories
@@ -318,7 +326,7 @@ class MemoryStore:
             current = row["supersedes_id"]
         return chain
 
-    def audit_log(self, *, user_id: str, project_id: str, limit: int = 100) -> list[dict[str, Any]]:
+    def audit_log(self, *, user_id: str, project_id: str, limit: int = 100) -> Rows:
         self._scope(user_id, project_id)
         if not 1 <= limit <= 1000:
             raise ValueError("Limit must be between 1 and 1000")
@@ -330,7 +338,7 @@ class MemoryStore:
     def close(self) -> None:
         self.db.close()
 
-    def __enter__(self) -> "MemoryStore":
+    def __enter__(self) -> MemoryStore:
         return self
 
     def __exit__(self, *_: object) -> None:

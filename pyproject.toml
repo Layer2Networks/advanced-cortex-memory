@@ -10,7 +10,10 @@ requires-python = ">=3.11"
 dependencies = ["mcp>=1.0,<2"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ruff>=0.17,<0.18", "mypy>=2.4,<3"]
+
+[project.scripts]
+acm-memory = "acm.server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -18,5 +21,20 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
-[project.scripts]
-acm-memory = "acm.server:main"
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "RUF"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src", "scripts"]
+strict = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["mcp", "mcp.*"]
+ignore_missing_imports = true

@@ -17,6 +17,8 @@ _WANTED = ("id", "category", "content", "source", "source_type", "confidence",
            "verification_status", "lifecycle_state", "version", "supersedes_id",
            "redaction_count", "created_at", "updated_at", "observed_at")
 _TEXT_FIELDS = ("content", "source", "category")
+# U+02CB MODIFIER LETTER GRAVE ACCENT x3: looks like a fence but cannot close one (intentional).
+_FENCE_SAFE = chr(0x02CB) * 3
 # Briefing priority: pinned obligations and decisions before general facts.
 _PRIORITY = {"policy": 0, "decision": 1, "task": 2, "preference": 3, "procedure": 4,
              "fact": 5, "observation": 6, "note": 7}
@@ -75,7 +77,7 @@ def to_markdown(project_id: str, rows: list[dict[str, Any]], truncated: bool) ->
         for key in meta:
             if row.get(key) not in (None, ""):
                 lines.append(f"- {key}: {row[key]}")
-        lines += ["", "```text", row["content"].replace("```", "ˋˋˋ"), "```", ""]
+        lines += ["", "```text", row["content"].replace("```", _FENCE_SAFE), "```", ""]
     return "\n".join(lines)
 
 

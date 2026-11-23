@@ -7,7 +7,7 @@ returned, logged or counted by content; only the number of redactions is exposed
 from __future__ import annotations
 
 import re
-from typing import Callable
+from collections.abc import Callable
 
 MARKER = "[REDACTED]"
 
