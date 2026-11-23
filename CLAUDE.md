@@ -1,6 +1,6 @@
 # Claude Code: ACM v0.1 engineering execution instructions
 
-**Scope:** private repository `Layer2Networks/advanced-cortex-memory` only. Owner: Layer2Networks, LLC. Project manager: ChatGPT; engineering: Claude Code / Ruflo. Monday board: https://epittys-team.monday.com/boards/18441101509.
+**Scope:** private repository `Layer2Networks/advanced-cortex-memory` only. Owner: Layer2Networks, LLC. Project manager: ChatGPT; engineering: Claude Code / Ruflo.
 
 ## Read first
 1. `README.md`, `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md`.
@@ -18,7 +18,7 @@ Begin issue #3 security research and a separate reviewed feature branch for secr
 - Work on feature branches; do not push to master, merge, deploy, publish, change security policies or alter repo visibility.
 - Never commit or print credentials, customer data, private memory content or database files.
 - Offline-first Python 3.11+, official MCP SDK, SQLite WAL/FTS5, typed APIs and deterministic tests.
-- Keep GitHub issue URLs canonical; one Monday item per issue. Do not create duplicate tasks or overwrite human notes/priorities.
+- Use GitHub issues and PRs as the engineering source of truth. Do not create duplicate issues or overwrite human decisions.
 - Include commands/results, CI links, risk assessment and rollback in each PR. Clearly distinguish tests observed from tests merely planned.
 - Escalate blockers; do not claim a PR approved or CI passing without evidence.
 
