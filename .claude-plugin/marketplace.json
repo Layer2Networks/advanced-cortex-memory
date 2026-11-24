@@ -1,0 +1,16 @@
+{
+  "name": "layer2networks",
+  "owner": {
+    "name": "Layer2Networks, LLC"
+  },
+  "plugins": [
+    {
+      "name": "acm",
+      "source": "./plugins/acm",
+      "description": "Advanced Cortex Memory: local-first project memory across sessions and agents."
+    }
+  ],
+  "metadata": {
+    "description": "Layer2Networks plugins for Claude Code and Codex."
+  }
+}

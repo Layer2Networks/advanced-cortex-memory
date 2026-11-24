@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "acm": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/Layer2Networks/advanced-cortex-memory.git@master", "acm-memory"],
+      "env": {
+        "ACM_USER_ID": "${ACM_USER_ID:-}",
+        "ACM_DB_PATH": "${ACM_DB_PATH:-}"
+      }
+    }
+  }
+}

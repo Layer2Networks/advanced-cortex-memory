@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "acm",
+  "version": "0.1.0-alpha.2",
+  "description": "Advanced Cortex Memory: local-first project memory that restores context across sessions and agents.",
+  "author": { "name": "Layer2Networks, LLC" },
+  "repository": "https://github.com/Layer2Networks/advanced-cortex-memory",
+  "keywords": ["memory", "mcp", "context", "local-first"]
+}
