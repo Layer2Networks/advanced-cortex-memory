@@ -26,6 +26,19 @@ See [architecture](docs/ARCHITECTURE.md), [agent instructions](AGENTS.md), [secu
 ## Status
 v0.1 private alpha: a local stdio MCP server for a **single trusted user**. Not released, not for network or multi-user use. See [release checklist](docs/RELEASE_CHECKLIST.md).
 
+## Install as a plugin (recommended)
+Requires [uv](https://docs.astral.sh/uv/) (`uvx` on PATH) and git access to this private repository. The plugin launches the ACM MCP server and, in Claude Code, loads the project briefing at session start. See [plugin guide](docs/PLUGIN.md).
+
+```text
+# Claude Code
+/plugin marketplace add Layer2Networks/advanced-cortex-memory
+/plugin install acm@layer2networks
+
+# Codex CLI (then restart Codex)
+codex plugin marketplace add Layer2Networks/advanced-cortex-memory
+codex plugin add acm@layer2networks
+```
+
 ## Quick start (Python 3.11+, offline after install)
 ```bash
 python -m pip install .

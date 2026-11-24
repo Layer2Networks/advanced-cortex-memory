@@ -15,7 +15,7 @@ python -m venv ~/.acm/venv
 | Client | Status | Setup |
 |---|---|---|
 | **Claude Code** | **Verified** (Claude Code 2.1.330, Windows, `v0.1.0a1`, 2026-11-22) | `claude mcp add acm --scope user -e ACM_USER_ID=<you> -- <absolute path to acm-memory>` |
-| Codex CLI | Not yet verified | `~/.codex/config.toml`: `[mcp_servers.acm]` with `command = '<absolute path>'` and `env = { ACM_USER_ID = "<you>" }` |
+| Codex CLI | Plugin install verified (codex-cli 0.172.0, Linux, 2026-11-24); live model session not yet verified | Plugin: see [PLUGIN.md](PLUGIN.md). Manual: `~/.codex/config.toml`: `[mcp_servers.acm]` with `command = '<absolute path>'` and `env = { ACM_USER_ID = "<you>" }` |
 | ChatGPT (web/desktop) | Not supported | Requires a remote HTTPS MCP server with authentication (v0.5 scope) |
 
 **Claude Code verification performed:** the package was installed from the tag into a clean venv and registered with `claude mcp add --scope local`; `claude mcp list` reported ✔ Connected. Session 1, a headless `claude -p` limited to ACM tools, saved a decision. Session 2, a new process with no shared context, recovered it through `get_project_briefing` and `recall_memory` with id, `trust=untrusted` and source. Session 3, launched as another `ACM_USER_ID` against the same database, got empty results, including when the model passed `user_id` as an extra argument. The database row was stored under the configured user, with an audit row that held no content.

@@ -1,0 +1,12 @@
+{
+  "name": "layer2networks",
+  "interface": { "displayName": "Layer2Networks" },
+  "plugins": [
+    {
+      "name": "acm",
+      "source": { "source": "local", "path": "./plugins/acm" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}
