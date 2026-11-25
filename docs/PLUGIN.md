@@ -35,7 +35,7 @@ Uninstall: `/plugin uninstall acm@layer2networks` or `codex plugin remove acm@la
 ## Sharing memory between Claude Code and Codex
 Both default to `~/.acm/memory.db` and to the OS account name as the user namespace, so the same person on the same machine shares memory across both clients with no configuration. If you set `ACM_USER_ID`, Claude Code forwards it from your environment; Codex plugin servers do not, so leave it unset or use the OS default in both.
 
-**Exception:** if the OS account name is not a valid ACM ID (for example it contains a space, as on many Windows machines), the server refuses to start without `ACM_USER_ID`. Claude Code users set `ACM_USER_ID` ([INSTALL.md](INSTALL.md), step 3). The Codex plugin cannot receive it, so those users need the manual Codex configuration in [MCP_PREVIEW.md](MCP_PREVIEW.md) with the same `ACM_USER_ID`. See the [2026-11-25 test report](test-reports/2026-11-25-windows-plugin.md).
+An OS account name that is not a valid ACM ID (for example `Jane Doe` on Windows) is mapped to a stable ID (`Jane_Doe-<8 hex>`) since #21. Both clients compute the same mapping, so they still share memory with no configuration. Before #21 such users could not start the server without `ACM_USER_ID` ([2026-11-25 test report](test-reports/2026-11-25-windows-plugin.md)).
 
 ## Version pinning
 The launch args currently track `@master`. Before a release, change `@master` in both `.mcp.json` and `mcp.json` to the release tag (for example `@v0.1.0a2`) so installs are reproducible, and bump the plugin `version` in both manifests.

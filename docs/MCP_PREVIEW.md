@@ -14,7 +14,7 @@ python -m venv ~/.acm/venv
 ## Client support
 | Client | Status | Setup |
 |---|---|---|
-| **Claude Code** | **Verified**: manual (Claude Code 2.1.330, Windows, `v0.1.0a1`, 2026-11-22); plugin install with live sessions (Claude Code 2.1.332, Windows, `33b7f0a`, 2026-11-25, [report](test-reports/2026-11-25-windows-plugin.md); needs `ACM_USER_ID` when the OS account name has a space) | Plugin: [INSTALL.md](INSTALL.md). Manual: `claude mcp add acm --scope user -e ACM_USER_ID=<you> -- <absolute path to acm-memory>` |
+| **Claude Code** | **Verified**: manual (Claude Code 2.1.330, Windows, `v0.1.0a1`, 2026-11-22); plugin install with live sessions and no `ACM_USER_ID`, on an account whose name has a space (Claude Code 2.1.332, Windows, `787950d`, 2026-11-25, [report](test-reports/2026-11-25-windows-plugin.md)) | Plugin: [INSTALL.md](INSTALL.md). Manual: `claude mcp add acm --scope user -e ACM_USER_ID=<you> -- <absolute path to acm-memory>` |
 | Codex CLI | Plugin install verified (codex-cli 0.172.0, Linux, 2026-11-24); live model session not yet verified | Plugin: see [PLUGIN.md](PLUGIN.md). Manual: `~/.codex/config.toml`: `[mcp_servers.acm]` with `command = '<absolute path>'` and `env = { ACM_USER_ID = "<you>" }` |
 | ChatGPT (web/desktop) | Not supported | Requires a remote HTTPS MCP server with authentication (v0.5 scope) |
 

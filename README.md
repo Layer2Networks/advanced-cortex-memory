@@ -27,7 +27,7 @@ See [installation](docs/INSTALL.md), [implementation](docs/IMPLEMENTATION.md), [
 v0.1 private alpha: a local stdio MCP server for a **single trusted user**. Not released, not for network or multi-user use. See [release checklist](docs/RELEASE_CHECKLIST.md).
 
 ## Install as a plugin (recommended)
-Requires [uv](https://docs.astral.sh/uv/) (`uvx` on PATH) and git access to this private repository. The plugin launches the ACM MCP server and, in Claude Code, loads the project briefing at session start. **Step-by-step guide, verification and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).** If your OS account name contains a space (common on Windows), set `ACM_USER_ID` first or the server will not start.
+Requires [uv](https://docs.astral.sh/uv/) (`uvx` on PATH) and git access to this private repository. The plugin launches the ACM MCP server and, in Claude Code, loads the project briefing at session start. **Step-by-step guide, verification and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).**
 
 ```text
 # Claude Code

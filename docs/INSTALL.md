@@ -11,7 +11,7 @@ This guide takes you from nothing to a working ACM memory in Claude Code in abou
 | Claude Code | Hosts the plugin | `claude --version` |
 | `uv` (provides `uvx`) | The plugin launches ACM with `uvx`, which installs it into an isolated cache | `uvx --version` |
 | Git access to `Layer2Networks/advanced-cortex-memory` | The repository is private; both the marketplace and the server install come from it | `git ls-remote https://github.com/Layer2Networks/advanced-cortex-memory.git HEAD` |
-| An ACM user ID | Names your memory namespace. **Required on Windows** if your account name has a space (see step 3) | `echo $ACM_USER_ID` |
+| An ACM user ID (optional) | Names your memory namespace; defaults to your OS account name. Set one to share memory across clients or machines (see step 3) | `echo $ACM_USER_ID` |
 
 Python 3.11+ is used by uv; uv downloads one if none is installed.
 
@@ -37,18 +37,20 @@ git ls-remote https://github.com/Layer2Networks/advanced-cortex-memory.git HEAD 
 
 An SSH key or another git credential helper also works, as long as `git ls-remote` over HTTPS succeeds.
 
-## Step 3: Choose your ACM user ID
+## Step 3 (optional): Choose your ACM user ID
 
-ACM keeps each user's memories in a separate namespace. The ID must match `[A-Za-z0-9._@-]`, 1 to 128 characters: letters, digits, `.`, `_`, `@`, `-`. **No spaces.**
+ACM keeps each user's memories in a separate namespace. **You can skip this step**: if `ACM_USER_ID` is not set, ACM uses your OS account name. A name that is not a valid ID (one with a space, such as `Jane Doe`, or with non-ASCII letters) is mapped to a stable ID such as `Jane_Doe-1a2b3c4d`.
 
-If `ACM_USER_ID` is not set, ACM uses your OS account name. If that name contains a space (common on Windows, for example `Jane Doe`), the server refuses to start and the plugin shows `✘ Failed to connect`. Setting `ACM_USER_ID` avoids this.
+Set `ACM_USER_ID` if you want a readable ID, or the same ID across clients and machines. It must be 1 to 128 characters from letters, digits, `.`, `_`, `@`, `-`, with **no spaces**. An invalid `ACM_USER_ID` stops the server with `ACM_USER_ID is invalid`; it is never rewritten.
+
+If you already have memories from a mapped ID and later set `ACM_USER_ID`, you start with a new, empty namespace. Your old memories are still in the database under the old ID.
 
 | OS | Set it permanently |
 |---|---|
 | Windows | `setx ACM_USER_ID "jane.doe"` then open a new terminal |
 | macOS / Linux | add `export ACM_USER_ID="jane.doe"` to `~/.zshrc` or `~/.bashrc`, then open a new terminal |
 
-Use the **same** ID in every client to share memory between them. (The Codex plugin cannot receive `ACM_USER_ID`; see [PLUGIN.md](PLUGIN.md#sharing-memory-between-claude-code-and-codex).) Optional: set `ACM_DB_PATH` to keep the database somewhere other than `~/.acm/memory.db`.
+To share memory between clients, either leave `ACM_USER_ID` unset everywhere, so every client uses the same OS-account ID, or set the same value in every client. The Codex plugin cannot receive `ACM_USER_ID`, so if you use both Claude Code and the Codex plugin, leaving it unset is simplest ([PLUGIN.md](PLUGIN.md#sharing-memory-between-claude-code-and-codex)). Optional: set `ACM_DB_PATH` to keep the database somewhere other than `~/.acm/memory.db`.
 
 ## Step 4: Install the plugin
 
@@ -112,8 +114,8 @@ Uninstalling the plugin does **not** delete your memories.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `plugin:acm:acm ... ✘ Failed to connect — CONNECTION_CLOSED` | Server exited at startup. Most often the OS account name has a space and `ACM_USER_ID` is unset | Set `ACM_USER_ID` (step 3), restart Claude Code |
-| Same error, `ACM_USER_ID` is set | `uvx` not on Claude Code's `PATH` | `uvx --version` in a new terminal; reinstall uv or add it to `PATH`, restart Claude Code |
+| `plugin:acm:acm ... ✘ Failed to connect — CONNECTION_CLOSED` | `uvx` not on Claude Code's `PATH` | `uvx --version` in a new terminal; reinstall uv or add it to `PATH`, restart Claude Code |
+| Same error, `uvx` works | `ACM_USER_ID` is set to an invalid value, or (versions before #21) the OS account name has a space | Fix or unset `ACM_USER_ID` (step 3); update the plugin; restart Claude Code |
 | Same error, both fine | No git access to the private repo | `git ls-remote https://github.com/Layer2Networks/advanced-cortex-memory.git HEAD`; run `gh auth setup-git` |
 | `/plugin marketplace add` fails to clone | No git access | As above |
 | Claude says it has no memory of something you saved | Different project key (path vs remote), different `ACM_USER_ID`, or different `ACM_DB_PATH` | Use the same three in every session and client |
@@ -125,7 +127,7 @@ To see the server's own error, run the launch command by hand (it waits on stdin
 uvx --from git+https://github.com/Layer2Networks/advanced-cortex-memory.git@master acm-memory
 ```
 
-`RuntimeError: ACM_USER_ID / OS user must match ...` means step 3.
+`RuntimeError: ACM_USER_ID is invalid` means step 3. `ACM_USER_ID / OS user must match ...` is the pre-#21 message: update the plugin.
 
 ## Manual install (without the plugin)
 

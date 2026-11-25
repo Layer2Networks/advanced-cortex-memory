@@ -1,6 +1,6 @@
 # Test report: 2026-11-25, Windows, plugin install
 
-**Result:** every level passed. One defect was found: a default plugin install fails to start for Windows users whose account name contains a space.
+**Result:** every level passed. One defect was found: a default plugin install fails to start for Windows users whose account name contains a space (#20). It was fixed in #21 and confirmed by a full retest on `787950d` ([retest](#retest-after-the-fix-787950d)).
 
 | Item | Value |
 |---|---|
@@ -37,14 +37,14 @@ Run with `--allowedTools "mcp__plugin_acm_acm__*"` and file and shell tools disa
 | 2 (new process) | `acm-test-alice` | "How did we decide to distribute ACM v0.1? ... cite the memory id and its trust label." | Returned the decision with its id, `trust=untrusted`, `unverified`, source and date |
 | 3 | `acm-test-mallory` | Same question | Briefing empty; three recall queries empty |
 
-## Defect: OS-account fallback rejects names with spaces
+## Defect: OS-account fallback rejects names with spaces (#20, fixed in #21)
 
 - **Observed:** with `ACM_USER_ID` unset, the server exits at startup with `RuntimeError: ACM_USER_ID / OS user must match [A-Za-z0-9._@-]{1,128}`. Claude Code reports `CONNECTION_CLOSED`. Reproduced by running the plugin's launch command by hand.
 - **Cause:** `bound_user_id()` in `src/acm/server.py` falls back to `getpass.getuser()`, which is `First Last` on many Windows machines; the space fails the pattern.
 - **Impact:** a default plugin install, which sets no `ACM_USER_ID`, does not work for those users. `docs/PLUGIN.md` says the OS default needs no configuration.
 - **Why tests missed it:** unit tests, the demo and the plugin smoke test all set `ACM_USER_ID` explicitly.
 - **Workaround (documented in INSTALL.md):** set `ACM_USER_ID` in the environment Claude Code starts with.
-- **Fix options, for owner decision:** (a) map the OS name to a valid ID (for example spaces to `_`), with a collision note in the threat model; (b) keep failing, but with a clear message and docs; (c) add a plugin `userConfig` option so the installer prompts for the ID. Identity derivation is security-relevant, so a fix needs its own PR with tests.
+- **Fix (#21, merged as `787950d`):** a valid OS account name is used unchanged. An invalid one is mapped to `sanitized-<sha256(name)[:8]>`, so `Jane Doe` becomes `Jane_Doe-1a2b3c4d`. An explicit `ACM_USER_ID` is still validated strictly and never rewritten. The PR adds 9 tests, which fail on the old code.
 
 ## Other observations
 
@@ -53,6 +53,29 @@ Run with `--allowedTools "mcp__plugin_acm_acm__*"` and file and shell tools disa
 - `delete_memory` across users returns `false`, the same as for a missing id, and is audited as `delete_not_found` (observed in a preliminary run of the manual `claude mcp add` setup on `533c3b6`). This avoids revealing whether an id exists.
 - An earlier, preliminary run on `533c3b6` reported ruff and mypy passing, but an unquoted interpreter path containing a space meant those commands never ran. All results in this report come from the rerun on `33b7f0a` with quoted paths and checked summaries. TESTING.md has a note on this.
 
+## Retest after the fix (`787950d`)
+
+Same machine and tools, on `master` at `787950d` (merge of #21), run from an OS account whose name contains a space. The uv cache for the package was cleared first so the plugin could not reuse the old build.
+
+| Level | Observed |
+|---|---|
+| 1. Static | ruff `All checks passed!`; mypy `Success: no issues found in 8 source files` |
+| 2. Unit | `95 passed, 1 skipped` |
+| 3. Demo | `DEMO PASSED` |
+| 4. Smoke, git ref | uv built from git at `787950d`; 8/8 PASS, `PLUGIN SMOKE TEST PASSED` |
+| 5a. Marketplace install | From GitHub, local scope; enabled |
+| 5b. Connect, defaults | **`ACM_USER_ID` unset: `plugin:acm:acm ... ✔ Connected`** (previously `✘ Failed to connect`) |
+| 5c. Live sessions | All with `ACM_USER_ID` unset, except the other-user session. Below |
+| 5d. Database | WAL mode; 1 memory under 1 user; the stored ID equals `os_account_user_id(<account name>)`, is valid and has no space; audit `['save']`; `verify_audit_chain()` ok (1 row) |
+
+| Session | User | Observed |
+|---|---|---|
+| 1 | OS account (mapped) | Loaded skill `acm:acm-memory` unprompted; resolved the project from the git remote (`2981c767…`); briefing empty; `save_memory` returned `822adcef-…` |
+| 2 (new process) | OS account (mapped) | Recalled `822adcef-…` with `trust=untrusted`, `unverified`, source `claude-code session` |
+| 3 | `acm-test-mallory` | Same project; briefing and two recall queries empty |
+
+A first attempt at session 2 found nothing. With file reads disallowed, the agent could not read `.git/config` and resolved the folder path (`f63dafb7…`) instead of the remote. That is the project-key split described above, not a user-ID problem. Rerun with reads allowed, it found the memory.
+
 ## Cleanup
 
-The local-scope plugin and marketplace entries and the test databases are removed after the run (TESTING.md level 5, step 5).
+After each run, the local-scope plugin and marketplace entries and the test databases are removed (TESTING.md level 5, step 5).

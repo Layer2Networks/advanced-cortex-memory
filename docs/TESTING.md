@@ -50,7 +50,7 @@ Use a throwaway database and test-only user IDs. Store only fake data.
    claude plugin marketplace add Layer2Networks/advanced-cortex-memory --scope local
    claude plugin install acm@layer2networks --scope local
    ```
-2. Check the connection twice: first with `ACM_USER_ID` **unset** (the default a new user gets), then with it set:
+2. Check the connection twice: first with `ACM_USER_ID` **unset** (the default a new user gets; run this on an account whose name has a space if you can, which is the #20 case), then with it set:
    ```bash
    claude mcp list | grep plugin:acm
    ACM_USER_ID=acm-test-alice ACM_DB_PATH=~/.acm/plugin-test.db claude mcp list | grep plugin:acm
@@ -72,4 +72,5 @@ Use a throwaway database and test-only user IDs. Store only fake data.
 
 | Date | Commit | Platform | Levels | Result | Report |
 |---|---|---|---|---|---|
-| 2026-11-25 | `33b7f0a` | Windows 11, Python 3.14.8, Claude Code 2.1.332 | 1 to 5 | Pass, with one defect: plugin fails to start when the OS account name has a space and `ACM_USER_ID` is unset | [2026-11-25-windows-plugin.md](test-reports/2026-11-25-windows-plugin.md) |
+| 2026-11-25 (retest) | `787950d` | Windows 11, Python 3.14.8, Claude Code 2.1.332 | 1 to 5 | Pass; #20 fixed: a default install connects with `ACM_USER_ID` unset | [2026-11-25-windows-plugin.md](test-reports/2026-11-25-windows-plugin.md#retest-after-the-fix-787950d) |
+| 2026-11-25 | `33b7f0a` | Windows 11, Python 3.14.8, Claude Code 2.1.332 | 1 to 5 | Pass, with one defect (#20): plugin fails to start when the OS account name has a space and `ACM_USER_ID` is unset | [2026-11-25-windows-plugin.md](test-reports/2026-11-25-windows-plugin.md) |

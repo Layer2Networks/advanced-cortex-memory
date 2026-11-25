@@ -27,7 +27,7 @@ Runtime dependency: `mcp>=1.0,<2`. Everything else is the Python standard librar
 
 | Variable | Default | Effect |
 |---|---|---|
-| `ACM_USER_ID` | OS account name (`getpass.getuser()`) | User namespace. Must match `^[A-Za-z0-9._@-]{1,128}$`, or the server refuses to start. An OS name with a space fails ([test report](test-reports/2026-11-25-windows-plugin.md)) |
+| `ACM_USER_ID` | OS account name (`getpass.getuser()`) | User namespace. An explicit value must match `^[A-Za-z0-9._@-]{1,128}$`, or the server refuses to start; it is never rewritten. When it is unset, a valid OS account name is used as is. An invalid one (spaces, non-ASCII, over 128 characters) is mapped by `os_account_user_id()` to `sanitized-<sha256(name)[:8]>`, for example `Jane_Doe-1a2b3c4d` (#20, #21) |
 | `ACM_DB_PATH` | `~/.acm/memory.db` | Database file. The parent folder is created with mode 0700; symlinked database paths are refused |
 
 ## Identity and scope
