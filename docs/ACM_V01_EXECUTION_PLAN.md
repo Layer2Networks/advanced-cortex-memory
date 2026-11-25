@@ -3,6 +3,19 @@
 Status: engineering instructions for research, reviews and feature-branch implementation; **no autonomous merges or production release**.
 Project: private `Layer2Networks/advanced-cortex-memory`. GitHub issues are authoritative engineering identities.
 
+## Status (2026-11-25)
+All four phases are complete. The phases below are the original instructions, kept as a record.
+
+| Phase | Issue | Delivered by | State |
+|---|---|---|---|
+| 0. Evidence baseline | #1 | #5 (governance), #6 (storage) | Closed |
+| 1. MCP API | #2 | #7, #9, #11, #12 | Closed |
+| 2. Security and provenance | #3 | #10; follow-ups split into #13 | Closed |
+| 3. CI and demo | #4 | #14, #15 | Closed |
+| After the plan | #13, #20 | #16 (Ruflo config), #17 (audit chain), #18 (plugin), #21 (user-ID fix) | #13 open, #20 closed |
+
+Current docs: [IMPLEMENTATION.md](IMPLEMENTATION.md), [TESTING.md](TESTING.md), [INSTALL.md](INSTALL.md).
+
 ## Phase 0: establish evidence baseline (required before edits)
 - Inspect default branch, recent commits, file tree, dependencies/lockfiles, GitHub Actions, open/closed issues and PRs, reviews, branch protections and checks.
 - Read `README.md`, `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md` and `docs/PROJECT_MANAGEMENT.md` from `chore/acm-pm-setup` if not merged.

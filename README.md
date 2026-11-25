@@ -17,14 +17,14 @@ Enable users to move among AI agents without repeating project history. ACM stor
 ## Initial roadmap
 - v0.1: MCP server, SQLite WAL/FTS5, project identity, CRUD, briefing, export, tests.
 - v0.2: local embeddings, hybrid retrieval, lifecycle/consolidation, memory graph.
-- v0.3: CLI installers, client-specific integrations, session capture, backups.
+- v0.3: CLI installers, client-specific integrations, session capture, backups. (The Claude Code and Codex plugin landed early, in v0.1: #18.)
 - v0.4: learning feedback/evaluation, procedural memory, archive tiers.
 - v0.5: authenticated remote access, multi-device sync and optional dashboard.
 
 See [installation](docs/INSTALL.md), [implementation](docs/IMPLEMENTATION.md), [testing](docs/TESTING.md), [architecture](docs/ARCHITECTURE.md), [agent instructions](AGENTS.md), [security](docs/SECURITY.md), [threat model](docs/THREAT_MODEL.md), [MCP server](docs/MCP_PREVIEW.md) and [plugin packaging](docs/PLUGIN.md). The full list is in [docs/README.md](docs/README.md).
 
 ## Status
-v0.1 private alpha: a local stdio MCP server for a **single trusted user**. Not released, not for network or multi-user use. See [release checklist](docs/RELEASE_CHECKLIST.md).
+v0.1 private alpha: a local stdio MCP server, packaged as a Claude Code and Codex plugin, for a **single trusted user**. `v0.1.0a1` is tagged; `master` is `0.1.0a2` and not yet tagged. Not publicly released, and not for network or multi-user use. See [release checklist](docs/RELEASE_CHECKLIST.md).
 
 ## Install as a plugin (recommended)
 Requires [uv](https://docs.astral.sh/uv/) (`uvx` on PATH) and git access to this private repository. The plugin launches the ACM MCP server and, in Claude Code, loads the project briefing at session start. **Step-by-step guide, verification and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).**
@@ -44,7 +44,7 @@ codex plugin add acm@layer2networks
 python -m pip install .
 python scripts/demo_two_sessions.py   # two-session restart demo; exit code 0 = all checks passed
 ```
-To use it from an MCP client, configure the client to launch `acm-memory` over stdio, using an absolute path. Set `ACM_USER_ID` in the server's environment; `ACM_DB_PATH` is optional and defaults to `~/.acm/memory.db`.
+To use it from an MCP client, configure the client to launch `acm-memory` over stdio, using an absolute path. Both environment variables are optional: `ACM_USER_ID` names the user namespace and defaults to the OS account name; `ACM_DB_PATH` defaults to `~/.acm/memory.db`. See [MCP server](docs/MCP_PREVIEW.md).
 
 ## Development
 ```bash

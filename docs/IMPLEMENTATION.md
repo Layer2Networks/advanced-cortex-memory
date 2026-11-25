@@ -6,8 +6,8 @@ This describes the code as it is on `master` (schema v3). [ARCHITECTURE.md](ARCH
 
 | Path | Lines | Role |
 |---|---|---|
-| `src/acm/server.py` | ~100 | MCP stdio adapter (official SDK `FastMCP`): seven tools, server-bound identity |
-| `src/acm/storage.py` | ~350 | `MemoryStore`: SQLite schema, migrations, scoped CRUD, supersession, FTS recall, audit |
+| `src/acm/server.py` | ~130 | MCP stdio adapter (official SDK `FastMCP`): seven tools, server-bound identity |
+| `src/acm/storage.py` | ~370 | `MemoryStore`: SQLite schema, migrations, scoped CRUD, supersession, FTS recall, audit |
 | `src/acm/redaction.py` | ~80 | Credential pattern redaction, applied before anything is persisted |
 | `src/acm/audit_chain.py` | ~85 | SHA-256 hash chain over `audit_events` |
 | `src/acm/export.py` | ~115 | Read-only export (JSON, Markdown) and token-budgeted briefing |

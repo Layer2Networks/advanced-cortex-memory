@@ -1,6 +1,6 @@
 # ACM v0.1 Threat Model (ACM-003)
 
-Status: draft for owner and security review. It covers the local storage layer (`src/acm/storage.py`, `src/acm/redaction.py`) and the MCP stdio adapter (PR #7).
+Status: kept current with `master`; the independent security review is still pending (#13). It covers storage (`src/acm/storage.py`), redaction (`redaction.py`), the audit chain (`audit_chain.py`), export and briefing (`export.py`), the MCP stdio adapter (`server.py`) and the plugin packaging (`plugins/acm`).
 
 ## Deployment assumption for v0.1
 A single OS user runs `acm-memory` as a local stdio subprocess of a trusted MCP client. There is no network listener. Remote or multi-user access is a v0.5 non-goal until authentication exists.
@@ -17,7 +17,7 @@ Memory content and sources, project/user scope boundaries, the audit trail, the 
 | B4 | Schema migration | older or newer database files |
 
 ## Threats and controls
-| Threat | Control in this branch | Test | Residual risk |
+| Threat | Control | Test | Residual risk |
 |---|---|---|---|
 | Credential persisted, indexed or exported | `redact()` runs on content and source before INSERT, so before the FTS trigger fires and before any read/export | `test_redaction_positive`, `test_redaction_before_persistence_index_and_audit` | Pattern-based; novel formats and high-entropy strings with no key or prefix are missed |
 | Secret echoed through audit/logs | Audit rows hold action, id and redaction count only, never content | `test_redaction_before_persistence_index_and_audit`, `test_delete_is_audited…` | none known |
@@ -30,6 +30,7 @@ Memory content and sources, project/user scope boundaries, the audit trail, the 
 | Deleted data recoverable from disk | `PRAGMA secure_delete=ON`; FTS5 `secure-delete` (SQLite ≥ 3.44) or `optimize` after each delete on older SQLite; v2 migration runs `optimize` to purge older residue | `test_deleted_content_not_recoverable_from_file` (both paths) | Superseded versions are retained by design; backups and OS/disk snapshots are outside ACM's control |
 | Local disclosure of DB files (B3) | Parent dir 0700; db, `-wal`, `-shm` and backups chmod 0600 with umask 077 during open (POSIX) | `test_database_and_sidecars_private` (POSIX only) | No encryption at rest; Windows relies on profile ACLs |
 | Symlink redirection of DB (B3) | Refuses symlinks, including dangling ones | `test_dangling_symlink_refused` | Parent-directory symlinks not checked |
+| Plugin supply chain | The plugin launches `uvx --from git+https://github.com/Layer2Networks/advanced-cortex-memory.git@master`. The repository is private and git access is required; changes reach `master` only through reviewed PRs with CI; the SessionStart hook only runs `echo` | `scripts/plugin_smoke_test.py`, `claude plugin validate` | Until the ref is pinned to a release tag ([PLUGIN.md](PLUGIN.md#distributing-a-release)), each server start can run the newest `master`. There is no signature check on what uv installs, and anyone who can push to `master` reaches every plugin user |
 | Unsafe migration (B4) | Each migration (v1→v2, v2→v3) is additive; a non-empty DB is backed up to `<db>.bak-v<N>` first; a newer schema is refused | `test_v1_database_migrates_with_backup`, `test_v2_database_migrates_and_backfills_chain`, `test_newer_schema_rejected` | Backups keep pre-migration residue; delete them after verifying the upgrade |
 
 ## Redaction design
@@ -40,12 +41,13 @@ Memory content and sources, project/user scope boundaries, the audit trail, the 
 - Matched values are never logged or returned; only counts are kept.
 
 ## Open (tracked in #13)
-Done since the first draft: identity binding (#11), provenance in briefings and the export tool (#12), and the hash-chained audit log.
+Done since the first draft: identity binding (#11), provenance in briefings and the export tool (#12), the hash-chained audit log (#17), and the OS-account identity fallback (#20, fixed in #21).
 1. Encryption at rest. The owner decision is OS full-disk encryption (BitLocker, FileVault, LUKS), documented as required for real data, plus a best-effort startup check.
 2. Validating `observed_at` as ISO-8601 and adding per-project quotas.
 3. An entropy-based secret detector, evaluated against a labelled corpus.
 4. Parent-directory symlink checks for the DB path.
 5. An independent security review and triage of its findings.
+6. Pin the plugin launch ref to a release tag (see the plugin supply chain row).
 
 ## Rollback
 Schema changes are additive. To roll back: stop ACM, restore the matching `<db>.bak-v<N>` over `<db>` (remove the `-wal`/`-shm` sidecars), and check out the previous release. Data written after the upgrade is lost on rollback.

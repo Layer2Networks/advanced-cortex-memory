@@ -5,13 +5,17 @@
 ## Read first
 1. `README.md`, `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md`.
 2. `docs/ACM_V01_EXECUTION_PLAN.md` (detailed work packages and acceptance tests).
-3. `docs/PROJECT_MANAGEMENT.md` on `chore/acm-pm-setup` if not on master. Review existing PR #5; **do not merge it automatically**.
-4. GitHub issues #1–#4, all open PRs including #7, review records, check runs and latest commits. Establish verified state rather than relying on previous status messages.
+3. `docs/PROJECT_MANAGEMENT.md` (merged in #5), then `docs/IMPLEMENTATION.md` and `docs/TESTING.md` for the current code and test procedure.
+4. Open GitHub issues (currently #13), all open PRs, review records, check runs and latest commits. Establish verified state rather than relying on previous status messages.
 
 ## First task
+Status (2026-11-25): done. #7 was reviewed, fixed by #9 and #11, and merged; #2 is closed.
+
 Audit PR #7 against issue #2 and security requirements. Check CI, actual tests, API semantics, project/user authorization, restart persistence, token limits, delete/export behavior, and dependency integrity. Publish an evidence-based review with exact failures and a minimal remediation PR if necessary. No merge until owner-approved review and acceptance gates pass.
 
 ## Parallel task
+Status (2026-11-25): done in #10; #3 is closed; follow-ups are in #13.
+
 Begin issue #3 security research and a separate reviewed feature branch for secret redaction, provenance and untrusted-memory handling. Never treat user-supplied project/user identifiers as sufficient authorization.
 
 ## Rules
@@ -23,6 +27,8 @@ Begin issue #3 security research and a separate reviewed feature branch for secr
 - Escalate blockers; do not claim a PR approved or CI passing without evidence.
 
 ## Deliverables
+Status (2026-11-25): the issues these cover (#2, #3, #4) are closed, through #5–#21; #13 is the open work.
+
 (1) Current-state inventory; (2) PR #7 review with acceptance matrix; (3) issue #3 security threat model/tests; (4) issue #4 CI and two-session demo plan; (5) linked GitHub issue/PR evidence and concise owner go/no-go recommendation.
 
 ## Build and test
@@ -30,6 +36,7 @@ Begin issue #3 security research and a separate reviewed feature branch for secr
 python -m pip install -e ".[dev]"
 python -m ruff check src tests scripts && python -m mypy && python -m pytest -q
 python scripts/demo_two_sessions.py
+python scripts/plugin_smoke_test.py --local   # after plugin or server changes; needs uvx (see docs/TESTING.md)
 ```
 Run these after every code change, and keep CI green before asking for review.
 
