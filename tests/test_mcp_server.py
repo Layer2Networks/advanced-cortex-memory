@@ -62,6 +62,53 @@ def test_os_account_fallback(env, monkeypatch):
     assert server.bound_user_id() == "os-user"
 
 
+@pytest.mark.parametrize("name", ["Jane Doe", "José", "李明", "dom\\user", "x y" * 100])
+def test_invalid_os_account_name_is_normalised(env, name):
+    # Issue #20: Windows account names often contain spaces; the server must still start.
+    env.delenv("ACM_USER_ID")
+    env.setattr(server.getpass, "getuser", lambda: name)
+    user_id = server.bound_user_id()
+    assert server._USER_ID_PATTERN.fullmatch(user_id)
+    assert user_id == server.os_account_user_id(name)  # deterministic across launches
+    assert user_id != name
+
+
+def test_os_account_normalisation_is_collision_free():
+    names = ["Jane Doe", "Jane  Doe", "Jane_Doe", "jane doe", "Jane Doe ", "李明", "王芳", "", "user"]
+    ids = [server.os_account_user_id(n) for n in names if n]
+    assert len(set(ids)) == len(ids)
+    assert server.os_account_user_id("Jane_Doe") == "Jane_Doe"  # valid names keep their namespace
+    assert server.os_account_user_id("Jane Doe").startswith("Jane_Doe-")
+
+
+def test_normalised_os_account_is_isolated_from_literal_name(env):
+    env.delenv("ACM_USER_ID")
+    env.setattr(server.getpass, "getuser", lambda: "Jane Doe")
+    mid = server.save_memory(PROJECT, "spaced account quokka", "test")
+    assert len(server.recall_memory(PROJECT, "quokka")) == 1
+    env.setenv("ACM_USER_ID", "Jane_Doe")
+    assert server.recall_memory(PROJECT, "quokka") == []
+    assert not server.delete_memory(PROJECT, mid)
+
+
+def test_explicit_identity_is_never_normalised(env):
+    env.setattr(server.getpass, "getuser", lambda: "valid-os-user")
+    env.setenv("ACM_USER_ID", "Jane Doe")
+    with pytest.raises(RuntimeError, match="ACM_USER_ID is invalid"):
+        server.bound_user_id()
+
+
+def test_missing_os_account_raises_clear_error(env):
+    env.delenv("ACM_USER_ID")
+
+    def no_account() -> str:
+        raise OSError("no username")
+
+    env.setattr(server.getpass, "getuser", no_account)
+    with pytest.raises(RuntimeError, match="set ACM_USER_ID"):
+        server.bound_user_id()
+
+
 @pytest.mark.parametrize("bad", ["", "a b", "x" * 129, "../etc", "u;drop"])
 def test_invalid_identity_rejected(env, bad):
     env.setenv("ACM_USER_ID", bad)
