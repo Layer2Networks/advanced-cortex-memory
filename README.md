@@ -21,13 +21,13 @@ Enable users to move among AI agents without repeating project history. ACM stor
 - v0.4: learning feedback/evaluation, procedural memory, archive tiers.
 - v0.5: authenticated remote access, multi-device sync and optional dashboard.
 
-See [architecture](docs/ARCHITECTURE.md), [agent instructions](AGENTS.md), [security](docs/SECURITY.md), [threat model](docs/THREAT_MODEL.md) and [MCP server](docs/MCP_PREVIEW.md).
+See [installation](docs/INSTALL.md), [implementation](docs/IMPLEMENTATION.md), [testing](docs/TESTING.md), [architecture](docs/ARCHITECTURE.md), [agent instructions](AGENTS.md), [security](docs/SECURITY.md), [threat model](docs/THREAT_MODEL.md), [MCP server](docs/MCP_PREVIEW.md) and [plugin packaging](docs/PLUGIN.md). The full list is in [docs/README.md](docs/README.md).
 
 ## Status
 v0.1 private alpha: a local stdio MCP server for a **single trusted user**. Not released, not for network or multi-user use. See [release checklist](docs/RELEASE_CHECKLIST.md).
 
 ## Install as a plugin (recommended)
-Requires [uv](https://docs.astral.sh/uv/) (`uvx` on PATH) and git access to this private repository. The plugin launches the ACM MCP server and, in Claude Code, loads the project briefing at session start. See [plugin guide](docs/PLUGIN.md).
+Requires [uv](https://docs.astral.sh/uv/) (`uvx` on PATH) and git access to this private repository. The plugin launches the ACM MCP server and, in Claude Code, loads the project briefing at session start. **Step-by-step guide, verification and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).** If your OS account name contains a space (common on Windows), set `ACM_USER_ID` first or the server will not start.
 
 ```text
 # Claude Code
