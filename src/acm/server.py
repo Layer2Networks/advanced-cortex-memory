@@ -8,6 +8,7 @@ per call within that user's namespace. No network listener is started.
 from __future__ import annotations
 
 import getpass
+import hashlib
 import os
 import re
 from typing import Any
@@ -20,14 +21,43 @@ from .storage import MemoryStore, project_identity
 mcp = FastMCP("Advanced Cortex Memory")
 
 _USER_ID_PATTERN = re.compile(r"^[A-Za-z0-9._@-]{1,128}$")
+_INVALID_USER_CHARS = re.compile(r"[^A-Za-z0-9._@-]+")
+_ALLOWED = "1-128 characters from A-Z a-z 0-9 . _ @ -"
+
+
+def os_account_user_id(name: str) -> str:
+    """Map an OS account name to a valid user ID, deterministically.
+
+    A valid name is returned unchanged, so existing namespaces are kept. Otherwise
+    (spaces, non-ASCII, too long) invalid characters become '_' and a hash of the
+    original name is appended, so different names never map to the same ID and
+    'Jane Doe' never shares the namespace of a 'Jane_Doe' account.
+    """
+    if not name:
+        raise RuntimeError(f"No OS account name available; set ACM_USER_ID ({_ALLOWED})")
+    if _USER_ID_PATTERN.fullmatch(name):
+        return name
+    readable = _INVALID_USER_CHARS.sub("_", name).strip("_")[:119] or "user"
+    digest = hashlib.sha256(name.encode("utf-8")).hexdigest()[:8]
+    return f"{readable}-{digest}"
 
 
 def bound_user_id() -> str:
-    """Server-side identity from launch configuration; never from the MCP caller."""
-    user_id = os.environ.get("ACM_USER_ID") or getpass.getuser()
-    if not _USER_ID_PATTERN.fullmatch(user_id or ""):
-        raise RuntimeError("ACM_USER_ID / OS user must match [A-Za-z0-9._@-]{1,128}")
-    return user_id
+    """Server-side identity from launch configuration; never from the MCP caller.
+
+    An explicit ACM_USER_ID is validated strictly and never rewritten, so a
+    configuration mistake fails loudly. Only the OS-account fallback is normalised.
+    """
+    configured = os.environ.get("ACM_USER_ID")
+    if configured:
+        if not _USER_ID_PATTERN.fullmatch(configured):
+            raise RuntimeError(f"ACM_USER_ID is invalid: use {_ALLOWED}")
+        return configured
+    try:
+        account = getpass.getuser()
+    except (OSError, KeyError) as exc:  # no USERNAME/LOGNAME and no passwd entry
+        raise RuntimeError(f"Cannot determine the OS account; set ACM_USER_ID ({_ALLOWED})") from exc
+    return os_account_user_id(account)
 
 
 def _store() -> MemoryStore:
