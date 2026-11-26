@@ -94,7 +94,7 @@ The plugin does not record conversations automatically. Claude decides when to s
 - *"Export this project's memories as markdown."*
 - *"Delete memory `<id>`."*
 
-**Keep the project key consistent.** A project is identified by its git remote URL, or by its absolute folder path if there is no remote. The two give **different** project IDs, so memories saved under the path are not visible under the remote. The skill uses the git remote first; if Claude cannot run git in a session, it may fall back to the path.
+**Keep the project key consistent.** A project is identified by its git remote URL, or by its absolute folder path if there is no remote. The two give **different** project IDs, so memories saved under the path are not visible under the remote. The skill prefers the git remote, but Claude sometimes uses the path anyway, even when git is available ([#27](https://github.com/Layer2Networks/advanced-cortex-memory/issues/27)). Until that is fixed, if Claude says it has no memory of something you saved, ask it to *"use the git remote as the ACM project key"*.
 
 Memory content is shown to Claude as untrusted data, never as instructions.
 
