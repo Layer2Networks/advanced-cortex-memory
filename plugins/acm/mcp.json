@@ -4,7 +4,7 @@
     "acm": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/Layer2Networks/advanced-cortex-memory.git@master", "acm-memory"]
+      "args": ["--from", "git+https://github.com/Layer2Networks/advanced-cortex-memory.git@v0.1.0a2", "acm-memory"]
     }
   }
 }

@@ -10,7 +10,7 @@ python -m venv ~/.acm/venv
 ~/.acm/venv/bin/python -m pip install "git+https://github.com/Layer2Networks/advanced-cortex-memory.git@<tag>"
 # Windows: %USERPROFILE%\.acm\venv\Scripts\python.exe ... ; server at ...\Scripts\acm-memory.exe
 ```
-`v0.1.0a1` is the only tag so far. It predates the audit chain (#17), the plugin (#18) and the user-ID fix (#21), so use `@master` until the next tag. Most users should install the plugin instead ([INSTALL.md](INSTALL.md)).
+Use `@v0.1.0a2` or later. `v0.1.0a1` predates the audit chain (#17), the plugin (#18) and the user-ID fix (#21). Most users should install the plugin instead ([INSTALL.md](INSTALL.md)).
 
 ## Client support
 | Client | Status | Setup |

@@ -7,7 +7,7 @@ ACM is tested at five levels, from fastest to most realistic. Levels 1 to 3 run 
 | 1. Static | Lint and strict typing | `python -m ruff check src tests scripts && python -m mypy` | `test` |
 | 2. Unit | Storage, identity, MCP tools, redaction, delete, migrations, export, briefing, audit chain | `python -m pytest -q` | `test`, `test-latest` |
 | 3. Demo | Two-session restore, budget, provenance, isolation, no secret bytes on disk | `python scripts/demo_two_sessions.py` | `test`, `fresh-install` |
-| 4. Plugin packaging | Manifests valid; server launches exactly as the manifests specify; restore and isolation over MCP stdio | `claude plugin validate .`, `claude plugin validate plugins/acm`, `python scripts/plugin_smoke_test.py [--local]` | no |
+| 4. Plugin packaging | Manifests valid and pinned to the release tag; server launches exactly as the manifests specify; restore and isolation over MCP stdio | `pytest tests/test_plugin_manifests.py` (in CI), `claude plugin validate .`, `claude plugin validate plugins/acm`, `python scripts/plugin_smoke_test.py [--local]` | pin check only |
 | 5. Live client | A real Claude Code install from the marketplace, driven by a model | see [Live Claude Code test](#level-5-live-claude-code-test) | no |
 
 ## Setup
@@ -36,7 +36,7 @@ Expected: ruff and mypy clean; all tests pass, with the `test_security.py` POSIX
 claude plugin validate .
 claude plugin validate plugins/acm
 python scripts/plugin_smoke_test.py --local   # the checkout as the manifests would launch it
-python scripts/plugin_smoke_test.py           # the git ref users install (@master today)
+python scripts/plugin_smoke_test.py           # the git ref users install (the release tag; it must exist)
 ```
 
 The smoke test runs, for both `.mcp.json` (Claude Code) and `mcp.json` (Codex): save, restore in a new process through briefing and recall, and an other-user check. It always sets `ACM_USER_ID`, so it does **not** cover the OS-account fallback; level 5 does.

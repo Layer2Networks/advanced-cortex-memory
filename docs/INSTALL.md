@@ -124,7 +124,7 @@ Uninstalling the plugin does **not** delete your memories.
 To see the server's own error, run the launch command by hand (it waits on stdin; press Ctrl+C to exit):
 
 ```bash
-uvx --from git+https://github.com/Layer2Networks/advanced-cortex-memory.git@master acm-memory
+uvx --from git+https://github.com/Layer2Networks/advanced-cortex-memory.git@v0.1.0a2 acm-memory
 ```
 
 `RuntimeError: ACM_USER_ID is invalid` means step 3. `ACM_USER_ID / OS user must match ...` is the pre-#21 message: update the plugin.

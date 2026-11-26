@@ -30,7 +30,7 @@ Memory content and sources, project/user scope boundaries, the audit trail, the 
 | Deleted data recoverable from disk | `PRAGMA secure_delete=ON`; FTS5 `secure-delete` (SQLite ≥ 3.44) or `optimize` after each delete on older SQLite; v2 migration runs `optimize` to purge older residue | `test_deleted_content_not_recoverable_from_file` (both paths) | Superseded versions are retained by design; backups and OS/disk snapshots are outside ACM's control |
 | Local disclosure of DB files (B3) | Parent dir 0700; db, `-wal`, `-shm` and backups chmod 0600 with umask 077 during open (POSIX) | `test_database_and_sidecars_private` (POSIX only) | No encryption at rest; Windows relies on profile ACLs |
 | Symlink redirection of DB (B3) | Refuses symlinks, including dangling ones | `test_dangling_symlink_refused` | Parent-directory symlinks not checked |
-| Plugin supply chain | The plugin launches `uvx --from git+https://github.com/Layer2Networks/advanced-cortex-memory.git@master`. The repository is private and git access is required; changes reach `master` only through reviewed PRs with CI; the SessionStart hook only runs `echo` | `scripts/plugin_smoke_test.py`, `claude plugin validate` | Until the ref is pinned to a release tag ([PLUGIN.md](PLUGIN.md#distributing-a-release)), each server start can run the newest `master`. There is no signature check on what uv installs, and anyone who can push to `master` reaches every plugin user |
+| Plugin supply chain | The plugin launches `uvx --from git+https://github.com/Layer2Networks/advanced-cortex-memory.git@v0.1.0a2`, pinned to a release tag (#22); CI fails if a manifest tracks `@master` or drifts from the package version. The repository is private and git access is required; the SessionStart hook only runs `echo` | `tests/test_plugin_manifests.py`, `scripts/plugin_smoke_test.py`, `claude plugin validate` | Git tags can be moved or re-pushed by anyone with push rights, and there is no signature check on what uv installs. Pinning a commit SHA, or tag protection rules, would close this. The marketplace itself is read from the default branch, so manifest changes still reach users when `master` changes |
 | Unsafe migration (B4) | Each migration (v1→v2, v2→v3) is additive; a non-empty DB is backed up to `<db>.bak-v<N>` first; a newer schema is refused | `test_v1_database_migrates_with_backup`, `test_v2_database_migrates_and_backfills_chain`, `test_newer_schema_rejected` | Backups keep pre-migration residue; delete them after verifying the upgrade |
 
 ## Redaction design
@@ -47,7 +47,7 @@ Done since the first draft: identity binding (#11), provenance in briefings and 
 3. An entropy-based secret detector, evaluated against a labelled corpus.
 4. Parent-directory symlink checks for the DB path.
 5. An independent security review and triage of its findings.
-6. Pin the plugin launch ref to a release tag (see the plugin supply chain row).
+6. Protect release tags (tag rules), or pin the plugin to a commit SHA (see the plugin supply chain row; the tag pin is #22).
 
 ## Rollback
 Schema changes are additive. To roll back: stop ACM, restore the matching `<db>.bak-v<N>` over `<db>` (remove the `-wal`/`-shm` sidecars), and check out the previous release. Data written after the upgrade is lost on rollback.
