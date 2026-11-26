@@ -21,14 +21,14 @@ Mark each gate with evidence (a CI run URL or a test name), not intent.
 ## Privacy review (owner)
 - [ ] The repository is private and its history contains no real secrets. Run a secret scan over the full history before any visibility change.
 - [ ] Every credential-shaped test value is synthetic and assembled at runtime.
-- [ ] Known limits accepted: no encryption at rest inside ACM (OS disk encryption required), an audit chain that is tamper-evident only against an external head, pattern-only redaction, `ACM_USER_ID` as configuration rather than authentication, and a plugin launch ref that tracks `master` until it is pinned. These are tracked in #13 and the threat model.
+- [ ] Known limits accepted: no encryption at rest inside ACM (OS disk encryption required), an audit chain that is tamper-evident only against an external head, pattern-only redaction, `ACM_USER_ID` as configuration rather than authentication, and a plugin pinned to a git tag that is not signature-checked or protected. These are tracked in #13, #22 and the threat model.
 - [ ] An independent security review is scheduled (#13). It is not a v0.1 gate unless the owner makes it one.
 
 ## Release steps
 1. Confirm CI is green on the `master` commit being released, and record the run URL.
 2. Confirm `version` in `pyproject.toml` matches the tag without its `v` prefix (e.g. `0.1.0a2` for `v0.1.0a2`). `v0.1.0a1` shipped with metadata `0.1.0a0` because this step was missing.
-3. Pin the plugin launch ref to the tag and bump both plugin manifest versions, in a reviewed PR ([PLUGIN.md](PLUGIN.md#distributing-a-release)).
-4. `git tag -a v<version> <sha> -m "ACM v<version> private alpha"`, then `git push origin v<version>`. Requires owner approval.
+3. `git tag -a v<version> <sha> -m "ACM v<version> private alpha"`, then `git push origin v<version>`. Requires owner approval. Tag before step 4 reaches `master`.
+4. Point the plugin launch ref at the tag (and bump versions), in a reviewed PR ([PLUGIN.md](PLUGIN.md#distributing-a-release)); CI's `tests/test_plugin_manifests.py` checks they agree. After merge, run the plugin smoke test against the git ref.
 5. Record the tag, commit, CI run and known limits in a GitHub release marked **pre-release**, with no published assets.
 
 ## Rollback
