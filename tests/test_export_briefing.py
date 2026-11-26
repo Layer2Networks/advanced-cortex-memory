@@ -9,7 +9,8 @@ from acm import server
 from acm.export import MAX_EXPORT_ROWS, estimate_tokens
 from acm.storage import MemoryStore
 
-P = "proj"
+P = server.resolve_project("https://example.com/acm/proj.git")
+OTHER = server.resolve_project("https://example.com/acm/other.git")
 FAKE = "FAKE" + "x9" * 4
 
 
@@ -58,7 +59,7 @@ def test_briefing_bounds_validated(env, kwargs):
 
 def test_export_json_is_scoped_and_structured(env):
     a = server.save_memory(P, "alice zebra", "s", "decision")
-    server.save_memory("other", "other project", "s")
+    server.save_memory(OTHER, "other project", "s")
     data = json.loads(server.export_memories(P, format="json"))
     assert data["format"] == "acm-export" and data["count"] == 1 and not data["truncated"]
     row = data["memories"][0]
