@@ -1,5 +1,7 @@
 # ACM plugin for Claude Code and Codex
 
+> **Users:** follow the step-by-step [installation guide](INSTALL.md). This page is the maintainer reference for the packaging.
+
 `plugins/acm` packages the ACM MCP server so a user installs it once instead of editing client config by hand. One folder serves both clients:
 
 | File | Read by | Purpose |
@@ -33,10 +35,23 @@ Uninstall: `/plugin uninstall acm@layer2networks` or `codex plugin remove acm@la
 ## Sharing memory between Claude Code and Codex
 Both default to `~/.acm/memory.db` and to the OS account name as the user namespace, so the same person on the same machine shares memory across both clients with no configuration. If you set `ACM_USER_ID`, Claude Code forwards it from your environment; Codex plugin servers do not, so leave it unset or use the OS default in both.
 
+An OS account name that is not a valid ACM ID (for example `Jane Doe` on Windows) is mapped to a stable ID (`Jane_Doe-<8 hex>`) since #21. Both clients compute the same mapping, so they still share memory with no configuration. Before #21 such users could not start the server without `ACM_USER_ID` ([2026-11-25 test report](test-reports/2026-11-25-windows-plugin.md)).
+
 ## Version pinning
 The launch args currently track `@master`. Before a release, change `@master` in both `.mcp.json` and `mcp.json` to the release tag (for example `@v0.1.0a2`) so installs are reproducible, and bump the plugin `version` in both manifests.
 
+## Distributing a release
+The marketplace is this repository, so distribution is a reviewed change on `master` plus a tag. Owner approval is needed for the tag ([RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md)).
+
+1. Pin the launch ref: in `plugins/acm/.mcp.json` and `plugins/acm/mcp.json`, replace `@master` with the release tag.
+2. Bump `version` in `plugins/acm/.claude-plugin/plugin.json` and `plugins/acm/plugin.json`; keep it in step with `pyproject.toml` (`0.1.0a2` maps to `0.1.0-alpha.2`).
+3. Run every level of [TESTING.md](TESTING.md), including the live Claude Code install, and add a report under `docs/test-reports/`.
+4. Merge the PR, tag the commit, and note in the release how users update: `claude plugin marketplace update layer2networks`, then `claude plugin update acm@layer2networks`.
+
+Users need read access to this private repository: add them to the repository or organisation. A public or third-party marketplace listing needs a license decision and owner approval first.
+
 ## Testing
+See [TESTING.md](TESTING.md) for all levels. Packaging checks:
 ```bash
 claude plugin validate .                          # marketplace + plugin manifests
 claude plugin validate plugins/acm

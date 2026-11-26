@@ -4,7 +4,7 @@
 Build a reliable, privacy-preserving, local-first Model Context Protocol memory server that restores context across authorized AI clients and improves retrieval using verified feedback.
 
 ## Working rules
-1. Read README.md, docs/ARCHITECTURE.md, and docs/SECURITY.md before making changes.
+1. Read README.md, docs/IMPLEMENTATION.md, docs/ARCHITECTURE.md, and docs/SECURITY.md before making changes.
 2. Develop on feature branches and submit PRs; do not push unreviewed changes directly to the protected default branch.
 3. Keep commits scoped; add tests and documentation for behavior changes.
 4. Never commit credentials, customer data, private memories, database files, or real infrastructure secrets.
@@ -21,4 +21,6 @@ Build a reliable, privacy-preserving, local-first Model Context Protocol memory 
 Tests pass; privacy and isolation verified; documentation updated; migrations reversible or backed up; performance measured where applicable; PR reviewed.
 
 ## First implementation milestone
+Status: delivered in v0.1 (#1–#4 closed); see docs/IMPLEMENTATION.md.
+
 Implement project identity resolution, SQLite schema and migrations, MCP save/recall/list/delete/briefing/export tools, and tests for isolation and secret redaction. Do not implement autonomous model fine-tuning or privileged credential execution in v0.1.

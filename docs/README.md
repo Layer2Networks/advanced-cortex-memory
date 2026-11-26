@@ -1,30 +1,14 @@
-# Advanced Cortex Memory (ACM)
+# ACM documentation
 
-Local-first adaptive cognitive memory for AI agents. Maintained by Layer2Networks.
+| I want to | Read |
+|---|---|
+| Install ACM in Claude Code | [INSTALL.md](INSTALL.md) |
+| Install manually or in another MCP client, and see the tool reference | [MCP_PREVIEW.md](MCP_PREVIEW.md) |
+| Understand how the code works | [IMPLEMENTATION.md](IMPLEMENTATION.md) |
+| Read the long-term design | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Run or extend the tests | [TESTING.md](TESTING.md); past runs in [test-reports/](test-reports/) |
+| Package or release the plugin | [PLUGIN.md](PLUGIN.md), [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) |
+| Check security requirements and threats | [SECURITY.md](SECURITY.md), [THREAT_MODEL.md](THREAT_MODEL.md) |
+| Follow the plan and project process | [ACM_V01_EXECUTION_PLAN.md](ACM_V01_EXECUTION_PLAN.md), [PROJECT_MANAGEMENT.md](PROJECT_MANAGEMENT.md) |
 
-## Mission
-Enable users to move among AI agents without repeating project history. ACM stores user-controlled memories, learns from verified outcomes and corrections, and restores the right context quickly.
-
-## Principles
-- Local-first: no hosted account required; user controls storage, export and deletion.
-- Project isolation by default; cross-project retrieval requires explicit policy.
-- Separate observations, verified facts, preferences, policies, procedures and secrets.
-- Never store plaintext passwords, tokens or private keys in memory or embeddings.
-- Evidence, provenance, confidence, validity and supersession are first-class.
-- Learning means improving memory organization, retrieval and procedures; model training is optional and opt-in.
-- AI agents cannot silently change security policy or execute privileged operations.
-
-## Initial roadmap
-- v0.1: MCP server, SQLite WAL/FTS5, project identity, CRUD, briefing, export, tests.
-- v0.2: local embeddings, hybrid retrieval, lifecycle/consolidation, memory graph.
-- v0.3: CLI installers, client-specific integrations, session capture, backups.
-- v0.4: learning feedback/evaluation, procedural memory, archive tiers.
-- v0.5: authenticated remote access, multi-device sync and optional dashboard.
-
-See [architecture](docs/ARCHITECTURE.md), [agent instructions](AGENTS.md) and [security](docs/SECURITY.md).
-
-## Status
-Architecture and planning. No working MCP implementation has been released.
-
-## Licensing
-All rights reserved pending selection of an open-source license. Do not assume public redistribution permission.
+Project overview, status and quick start: [../README.md](../README.md).
