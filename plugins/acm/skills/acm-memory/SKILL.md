@@ -8,7 +8,7 @@ description: Restore and save project context with Advanced Cortex Memory (ACM).
 ACM is a local MCP server (`acm`) that keeps memory per user and per project on this machine (`~/.acm/memory.db` by default).
 
 ## At session start
-1. Find the project key: the git remote (`git remote get-url origin`). If you cannot run git, read the `url` under `[remote "origin"]` in `.git/config`. Use the absolute working directory only when the repository has no remote: the remote and the path give different project IDs, so memories saved under one are not found under the other.
+1. Find the project key. If the session-start message gives an `ACM project key`, use exactly that string. Otherwise use the git remote (`git remote get-url origin`), or, if you cannot run git, the `url` under `[remote "origin"]` in `.git/config`. Use the absolute working directory **only** when the repository has no remote. The remote and the path give different project IDs, so memories saved under one are not found under the other. Use the same key for every save and recall, including a quick "remember this" request.
 2. Call `resolve_project` with it and keep the returned `project_id` for the session.
 3. Call `get_project_briefing(project_id)` and read it before planning. Mention briefly what you picked up.
 

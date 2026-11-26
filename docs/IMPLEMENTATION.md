@@ -95,7 +95,7 @@ Migrations are additive and run on open. v1 created the tables, FTS index and tr
 
 ## Plugin packaging
 
-`plugins/acm/.mcp.json` launches `uvx --from git+https://github.com/Layer2Networks/advanced-cortex-memory.git@v0.1.0a2 acm-memory` (pinned to the release tag; `tests/test_plugin_manifests.py` enforces that the ref matches `pyproject.toml`) and forwards `ACM_USER_ID` and `ACM_DB_PATH` from the user's environment (`${VAR:-}`). The SessionStart hook prints a reminder to load the briefing; the `acm-memory` skill tells the agent when to resolve, brief, recall and save. The agent still decides; nothing is captured automatically. User install: [INSTALL.md](INSTALL.md). Maintainer notes: [PLUGIN.md](PLUGIN.md).
+`plugins/acm/.mcp.json` launches `uvx --from git+https://github.com/Layer2Networks/advanced-cortex-memory.git@v0.1.0a2 acm-memory` (pinned to the release tag; `tests/test_plugin_manifests.py` enforces that the ref matches `pyproject.toml`) and forwards `ACM_USER_ID` and `ACM_DB_PATH` from the user's environment (`${VAR:-}`). The SessionStart hook (`hooks/session-start.sh`) prints one project key, the git remote or the folder path only when there is no remote, so every session resolves the same project (#27), plus a reminder to load the briefing; the `acm-memory` skill tells the agent when to resolve, brief, recall and save. The agent still decides; nothing is captured automatically. User install: [INSTALL.md](INSTALL.md). Maintainer notes: [PLUGIN.md](PLUGIN.md).
 
 ## Not implemented in v0.1
 
