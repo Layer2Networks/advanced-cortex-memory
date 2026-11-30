@@ -30,3 +30,7 @@ GitHub forks help contributors work independently. Allow development forks only 
 Advanced Cortex Memory lets Claude Code and Codex CLI restore project context using a memory database on your computer. The public alpha is designed for a single trusted user. Read the installation guide, review the source, or help by reporting an issue or proposing a patch. For business or commercial use, contact Layer2Networks about licensing.
 
 Use only the clients and operating systems verified for the release. Link to the exact tagged release, the version-matched installation guide, the contribution guide and the approved license.
+
+## Claude Code verification on macOS
+
+Claude Code 2.1.212 validated the marketplace and plugin manifests. Installation succeeded in an isolated configuration, and `claude mcp list` reported the plugin connected to the tagged v0.1.0a2 server. Both plugin manifests passed the tagged-release MCP smoke test, including saving a synthetic note, recovering it after restart, and checking user-scope isolation. The isolated Claude profile had no account login, so an in-client model-driven save and recall was not completed in this run.
