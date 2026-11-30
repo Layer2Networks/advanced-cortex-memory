@@ -1,6 +1,6 @@
-# Installing ACM in Claude Code
+# Installing ACM locally
 
-This guide takes you from nothing to a working ACM memory in Claude Code in about 10 minutes. ACM ships as a Claude Code **plugin**. The plugin starts the ACM memory server, adds a skill that tells Claude when to restore and save memory, and adds a session-start reminder.
+The steps below install the current private alpha. Begin with the prerequisites and private Git access. Then choose [Claude Code](#step-4-install-the-plugin), [Codex CLI](#codex-cli), or [manual stdio setup](#manual-install-without-the-plugin). ACM ships as a Claude Code **plugin**. The plugin starts the ACM memory server, adds a skill that tells Claude when to restore and save memory, and adds a session-start reminder.
 
 > **Status:** v0.1 private alpha, for a **single trusted user on one machine**. Do not store real passwords, API keys or customer data: redaction is best-effort. See [Security limits](#security-limits).
 
@@ -11,7 +11,7 @@ This guide takes you from nothing to a working ACM memory in Claude Code in abou
 | Claude Code | Hosts the plugin | `claude --version` |
 | `uv` (provides `uvx`) | The plugin launches ACM with `uvx`, which installs it into an isolated cache | `uvx --version` |
 | Git access to `Layer2Networks/advanced-cortex-memory` | The repository is private; both the marketplace and the server install come from it | `git ls-remote https://github.com/Layer2Networks/advanced-cortex-memory.git HEAD` |
-| An ACM user ID (optional) | Names your memory namespace; defaults to your OS account name. Set one to share memory across clients or machines (see step 3) | `echo $ACM_USER_ID` |
+| An ACM user ID (optional) | Names your memory namespace; defaults to your OS account name. Set one to select the same namespace across local clients (see step 3) | `echo $ACM_USER_ID` |
 
 Python 3.11+ is used by uv; uv downloads one if none is installed.
 
@@ -39,9 +39,9 @@ An SSH key or another git credential helper also works, as long as `git ls-remot
 
 ## Step 3 (optional): Choose your ACM user ID
 
-ACM keeps each user's memories in a separate namespace. **You can skip this step**: if `ACM_USER_ID` is not set, ACM uses your OS account name. A name that is not a valid ID (one with a space, such as `Jane Doe`, or with non-ASCII letters) is mapped to a stable ID such as `Jane_Doe-1a2b3c4d`.
+ACM keeps each user's memories in a separate namespace. **You can skip this step**: if `ACM_USER_ID` is not set, ACM uses your OS account name. A name that is not a valid ID (one with a space, such as `Jane Doe`, or with non-ASCII letters) is mapped to a stable ID such as `sanitized-1a2b3c4d`.
 
-Set `ACM_USER_ID` if you want a readable ID, or the same ID across clients and machines. It must be 1 to 128 characters from letters, digits, `.`, `_`, `@`, `-`, with **no spaces**. An invalid `ACM_USER_ID` stops the server with `ACM_USER_ID is invalid`; it is never rewritten.
+Set `ACM_USER_ID` if you want a readable ID, or the same ID across clients using the same local database. The ID alone does not synchronize databases across machines. It must be 1 to 128 characters from letters, digits, `.`, `_`, `@`, `-`, with **no spaces**. An invalid `ACM_USER_ID` stops the server with `ACM_USER_ID is invalid`; it is never rewritten.
 
 If you already have memories from a mapped ID and later set `ACM_USER_ID`, you start with a new, empty namespace. Your old memories are still in the database under the old ID.
 
@@ -128,6 +128,21 @@ uvx --from git+https://github.com/Layer2Networks/advanced-cortex-memory.git@v0.1
 ```
 
 `RuntimeError: ACM_USER_ID is invalid` means step 3. `ACM_USER_ID / OS user must match ...` is the pre-#21 message: update the plugin.
+
+## Codex CLI
+
+Complete the uv and Git access steps above. From the terminal:
+
+```sh
+codex --version
+uvx --version
+codex plugin marketplace add Layer2Networks/advanced-cortex-memory
+codex plugin add acm@layer2networks
+```
+
+Restart Codex. Open the same Git project you will use in other clients, and ask Codex to load ACM's project briefing and save a disposable test note. In a new session in that project, ask it to recall that note. Keep the OS account, database location and project key consistent for the test. The Codex plugin uses the default identity and database behavior documented in [the plugin guide](PLUGIN.md#sharing-memory-between-claude-code-and-codex).
+
+To remove the Codex plugin, run `codex plugin remove acm@layer2networks`. The database is retained.
 
 ## Manual install (without the plugin)
 
