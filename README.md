@@ -24,7 +24,7 @@ Enable users to move among AI agents without repeating project history. ACM stor
 See [installation](docs/INSTALL.md), [implementation](docs/IMPLEMENTATION.md), [testing](docs/TESTING.md), [architecture](docs/ARCHITECTURE.md), [agent instructions](AGENTS.md), [security](docs/SECURITY.md), [threat model](docs/THREAT_MODEL.md), [MCP server](docs/MCP_PREVIEW.md) and [plugin packaging](docs/PLUGIN.md). The full list is in [docs/README.md](docs/README.md).
 
 ## Status
-v0.1 private alpha: a local stdio MCP server, packaged as a Claude Code and Codex plugin, for a **single trusted user**. `v0.1.0a1` is tagged; `master` is `0.1.0a2` and not yet tagged. Not publicly released, and not for network or multi-user use. See [release checklist](docs/RELEASE_CHECKLIST.md).
+v0.1 private alpha: a local stdio MCP server, packaged as a Claude Code and Codex plugin, for a **single trusted user**. `v0.1.0a1` and `v0.1.0a2` are tagged; the plugin pins `v0.1.0a2`. Not publicly released, and not for network or multi-user use. See [release checklist](docs/RELEASE_CHECKLIST.md).
 
 ## Install as a plugin (recommended)
 Requires [uv](https://docs.astral.sh/uv/) (`uvx` on PATH) and git access to this private repository. The plugin launches the ACM MCP server and, in Claude Code, loads the project briefing at session start. **Step-by-step guide, verification and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).**

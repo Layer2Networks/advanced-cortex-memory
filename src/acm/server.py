@@ -11,6 +11,8 @@ import getpass
 import hashlib
 import os
 import re
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as _pkg_version
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
@@ -19,6 +21,18 @@ from . import export
 from .storage import MemoryStore, project_identity
 
 mcp = FastMCP("Advanced Cortex Memory")
+
+
+def _acm_version() -> str:
+    try:
+        return _pkg_version("advanced-cortex-memory")
+    except PackageNotFoundError:  # pragma: no cover - running from an uninstalled checkout
+        return "unknown"
+
+
+# FastMCP has no version argument; without this the MCP SDK reports its own package
+# version as serverInfo.version, so clients would show e.g. 1.30.0 instead of ACM's.
+mcp._mcp_server.version = _acm_version()
 
 _USER_ID_PATTERN = re.compile(r"^[A-Za-z0-9._@-]{1,128}$")
 _INVALID_USER_CHARS = re.compile(r"[^A-Za-z0-9._@-]+")

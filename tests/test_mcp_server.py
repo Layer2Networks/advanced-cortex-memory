@@ -116,3 +116,11 @@ def test_invalid_identity_rejected(env, bad):
         env.setattr(server.getpass, "getuser", lambda: "")
     with pytest.raises(RuntimeError):
         server.bound_user_id()
+
+
+def test_server_reports_acm_version():
+    from importlib.metadata import version
+
+    options = server.mcp._mcp_server.create_initialization_options()
+    assert options.server_name == "Advanced Cortex Memory"
+    assert options.server_version == version("advanced-cortex-memory")
