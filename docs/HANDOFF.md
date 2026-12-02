@@ -31,3 +31,7 @@ to this private repo.
 ## Rules reminder
 Feature branches only; no direct pushes to `master`, merges, tags or releases without owner approval
 (see `CLAUDE.md`). Every PR lists commands run with results, CI links, risk and rollback.
+
+## Related: AI Chat design assets
+UI screens, the chat icon set and the launcher icon for the Layer2 AI Chat app are in
+`Layer2Networks/Ai-chat` PR #20 (start with `docs/HANDOFF.md` there).
