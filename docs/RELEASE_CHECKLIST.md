@@ -14,7 +14,7 @@ Mark each gate with evidence (a CI run URL or a test name), not intent.
 | 5 | Secrets redacted before persistence, indexing, logging and export | `tests/test_security.py`; demo "no secret bytes on disk" |
 | 6 | Deleted data not recoverable from the DB file | `test_deleted_content_not_recoverable_from_file`; demo "deleted note not recoverable" |
 | 7 | Offline automated tests, lint, types and CI green on `master` | `test`, `test-latest` and `fresh-install` jobs |
-| 8 | Verified fresh install and two-session resume demo | `fresh-install` job (non-editable install, demo run outside the source tree); plugin smoke test and live Claude Code install ([TESTING.md](TESTING.md) levels 4 and 5, with a report in `docs/test-reports/`) |
+| 8 | Verified fresh install and two-session resume demo | `fresh-install` job (non-editable install, demo run outside the source tree); plugin smoke test and live Claude Code install ([TESTING.md](TESTING.md) levels 4 and 5, with a report in public-safe test evidence) |
 | 9 | Dependencies pinned and hash-verified; actions pinned to SHAs | `requirements/ci-py311-linux.lock`; workflow |
 | 10 | No production use, public release, model training or credential execution | owner confirmation |
 
