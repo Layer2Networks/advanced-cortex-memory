@@ -83,7 +83,7 @@ python -m mypy
 python -m pytest -q
 ```
 
-CI uses hash-locked dependencies at `requirements/ci-py311-linux.lock`. See [testing](docs/TESTING.md), [agent development guidance](AGENTS.md), and [all documentation](docs/README.md).
+CI uses hash-locked dependencies at `requirements/ci-py311-linux.lock`. See [testing](docs/TESTING.md), and [all documentation](docs/README.md).
 
 ## Open source and contributions
 
