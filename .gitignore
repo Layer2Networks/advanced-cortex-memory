@@ -36,3 +36,26 @@ dist/
 .claude/skills/swarm-advanced/
 .claude/skills/swarm-orchestration/
 .claude/skills/verification-quality/
+
+# Public release hygiene
+/AGENTS.md
+/CLAUDE.md
+/.mcp.json
+/docs/PROJECT_MANAGEMENT.md
+/docs/ACM_V01_EXECUTION_PLAN.md
+/docs/test-reports/
+Thumbs.db
+Desktop.ini
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.sqlite3
+/.claude/
+/.ruff_cache/
+/.mypy_cache/
+/.pytest_cache/
+/.venv/
+*.pyc
