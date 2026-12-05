@@ -8,7 +8,7 @@
 |---|---|---|
 | `.claude-plugin/plugin.json` | Claude Code | Plugin manifest |
 | `.mcp.json` | Claude Code | Launches `acm-memory` over stdio; forwards `ACM_USER_ID` / `ACM_DB_PATH` if set |
-| `hooks/hooks.json` | Claude Code | SessionStart reminder to load the project briefing |
+| `hooks/hooks.json`, `hooks/session-start.sh` | Claude Code | SessionStart: prints the project key (git remote, or the folder path when there is no remote) and a reminder to load the briefing. Needs `sh` and `git`, which Claude Code on Windows gets from Git for Windows (#27) |
 | `plugin.json` | Codex (portable Agent Plugins format) | Plugin manifest |
 | `mcp.json` | Codex (portable, declares `type: stdio`) | Launches `acm-memory` |
 | `skills/acm-memory/SKILL.md` | both | When and how to restore and save memory |

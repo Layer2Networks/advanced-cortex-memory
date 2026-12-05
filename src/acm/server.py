@@ -84,7 +84,9 @@ def _store() -> MemoryStore:
 
 @mcp.tool()
 def resolve_project(remote_or_path: str) -> str:
-    """Return stable project ID for a Git remote or project directory."""
+    """Return the stable project ID. Pass the 'ACM project key' from the session-start message if there
+    is one; otherwise the git remote URL. Use a folder path only for a repository with no remote:
+    the remote and the path give different IDs, so memories saved under one are not found under the other."""
     if len(remote_or_path) > MAX_PROJECT_KEY_CHARS or _CONTROL_CHARS.search(remote_or_path):
         raise ValueError(f"Project key must be one line of at most {MAX_PROJECT_KEY_CHARS} characters")
     return project_identity(remote_or_path)
