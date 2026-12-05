@@ -1,6 +1,6 @@
 # ACM — Open-source testing release plan
 
-**Status: preparation only.** The repository remains private and its current README says all rights reserved. This document is not a license or a release announcement.
+**Status: preparation only.** The repository remains private pending release validation. Apache 2.0 has been approved and applied in [LICENSE](../LICENSE).
 
 ## Product identity
 
@@ -19,7 +19,7 @@ Goal: a **public alpha for testing and community contributions**, not a producti
 Before toggling public visibility:
 - [ ] Scan **all git history**, not just the working tree, for secrets, customer information, IP/host inventory disclosure, and inappropriate proprietary content. Remediate and rotate anything exposed.
 - [ ] Perform dependency, license compatibility, source code, packaging, and build reviews.
-- [ ] Obtain corporate approval for the copyright holder and chosen license. **Apache License 2.0** is the proposed default, not yet applied. Add the actual LICENSE and any required notices only after approval.
+- [x] Owner approved Apache License 2.0; LICENSE added. Review third-party notices and dependency compatibility before public release.
 - [ ] Add `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, public issue/PR templates, and a contributor review process.
 - [ ] Verify clean installation from an **anonymous clone** on Windows, macOS, and Linux, with explicit version pinning.
 - [ ] Verify GitHub Actions tests, plugin manifest versions, installer steps, and release artifacts/tags; publish a documented alpha release with tested install instructions.
