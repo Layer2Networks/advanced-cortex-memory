@@ -2,7 +2,7 @@
 
 Thank you for your interest in improving ACM. We want this project to become a welcoming, security-conscious open-source community for local-first AI memory.
 
-**Current status:** the repository is private and open-source licensing is still under corporate review. This file establishes the intended contribution workflow; it does **not** grant rights to copy, fork, distribute or reuse the code. Public contributions begin after the security/history review, approved LICENSE, and visibility change described in [docs/OPEN_SOURCE_RELEASE.md](docs/OPEN_SOURCE_RELEASE.md).
+**Current status:** the repository is private pending release validation. ACM has adopted [Apache License 2.0](LICENSE). This guide describes the intended public contribution workflow. Public contributions begin after the security/history review, approved LICENSE, and visibility change described in [docs/OPEN_SOURCE_RELEASE.md](docs/OPEN_SOURCE_RELEASE.md).
 
 ## Ways to help after public launch
 
