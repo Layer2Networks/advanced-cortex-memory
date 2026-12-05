@@ -1,57 +1,102 @@
-# Advanced Cortex Memory (ACM)
+# ACM — Advanced Cortex Memory
 
-Local-first adaptive cognitive memory for AI agents. Maintained by Layer2Networks.
+<p align="center">
+  <img src="https://www.layer2networks.com/wp-content/uploads/2026/12/acm-official-transparent.png" alt="ACM — Advanced Cortex Memory, by Layer2Networks" width="280" />
+</p>
 
-## Mission
-Enable users to move among AI agents without repeating project history. ACM stores user-controlled memories, learns from verified outcomes and corrections, and restores the right context quickly.
+**Local-first memory infrastructure for AI agents.**  
+**Your memory. Your infrastructure. Your control.**
 
-## Principles
-- Local-first: no hosted account required; user controls storage, export and deletion.
-- Project isolation by default; cross-project retrieval requires explicit policy.
-- Separate observations, verified facts, preferences, policies, procedures and secrets.
-- Never store plaintext passwords, tokens or private keys in memory or embeddings.
-- Evidence, provenance, confidence, validity and supersession are first-class.
-- Learning means improving memory organization, retrieval and procedures; model training is optional and opt-in.
-- AI agents cannot silently change security policy or execute privileged operations.
+Developed by **Layer2Networks, LLC** · [Project website](https://www.layer2networks.com/ai-plugins/advanced-cortex-memory/)
 
-## Initial roadmap
-- v0.1: MCP server, SQLite WAL/FTS5, project identity, CRUD, briefing, export, tests.
-- v0.2: local embeddings, hybrid retrieval, lifecycle/consolidation, memory graph.
-- v0.3: CLI installers, client-specific integrations, session capture, backups. (The Claude Code and Codex plugin landed early, in v0.1: #18.)
-- v0.4: learning feedback/evaluation, procedural memory, archive tiers.
-- v0.5: authenticated remote access, multi-device sync and optional dashboard.
+ACM helps AI coding assistants recover the decisions, project context, constraints, and unfinished work that matter across sessions. Memories live in a local SQLite database under your control. ACM exposes an MCP server that compatible tools can use to save and recall selected context rather than starting from scratch.
 
-See [installation](docs/INSTALL.md), [implementation](docs/IMPLEMENTATION.md), [testing](docs/TESTING.md), [architecture](docs/ARCHITECTURE.md), [agent instructions](AGENTS.md), [security](docs/SECURITY.md), [threat model](docs/THREAT_MODEL.md), [MCP server](docs/MCP_PREVIEW.md) and [plugin packaging](docs/PLUGIN.md). The full list is in [docs/README.md](docs/README.md).
+> **Release status — open-source testing release in preparation.** This repository is currently **private**. The existing code is a **single-user local alpha**, not a public download, production-ready security service, or network/multi-user server. Licensing and open-source distribution have **not** been finalized. See [open-source release plan](docs/OPEN_SOURCE_RELEASE.md). Do not assume redistribution permission until an approved LICENSE is published.
 
-## Status
-v0.1 private alpha: a local stdio MCP server, packaged as a Claude Code and Codex plugin, for a **single trusted user**. `v0.1.0a1` is tagged; `master` is `0.1.0a2` and not yet tagged. Not publicly released, and not for network or multi-user use. See [release checklist](docs/RELEASE_CHECKLIST.md).
+## Why ACM?
 
-## Install as a plugin (recommended)
-Requires [uv](https://docs.astral.sh/uv/) (`uvx` on PATH) and git access to this private repository. The plugin launches the ACM MCP server and, in Claude Code, loads the project briefing at session start. **Step-by-step guide, verification and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).**
+- **Resume your work:** recall saved decisions, tasks, and project briefings in a new agent session.
+- **Local-first:** default storage is `~/.acm/memory.db` on your machine, with user-controlled export and deletion.
+- **Project-scoped context:** project identities are derived from the Git remote or, if unavailable, the absolute folder path. Keep the identity consistent across sessions.
+- **Cross-client memory:** Claude Code and supported Codex CLI plugin integrations can use the same local database under the same OS user.
+- **Provenance:** saved memories carry evidence and trust metadata and are handled as data, not privileged instructions.
+- **Explicit control:** the agent chooses when to save with skill guidance; it does **not** continuously capture full conversations.
+
+## How it works
+
+1. An MCP-compatible agent starts the local `acm-memory` server.
+2. The agent resolves a project and saves useful decisions, constraints, corrections, and tasks.
+3. ACM stores those records in a project/user namespace using SQLite with search indexes.
+4. In a later session, the agent requests a project briefing or recalls a specific memory.
+5. Users can list, export, supersede, and delete records.
+
+Current MCP tools include `resolve_project`, `save_memory`, `recall_memory`, `list_memories`, `delete_memory`, `get_project_briefing`, and `export_memories`. Read [implementation](docs/IMPLEMENTATION.md), [architecture](docs/ARCHITECTURE.md), and [MCP interface](docs/MCP_PREVIEW.md) for details.
+
+## Install and test the current alpha
+
+**Currently requires GitHub access to this private repository.** Public installation will be enabled only after license, security, packaging, and clean-install checks pass.
+
+Requirements: Claude Code or a compatible Codex plugin client; [uv](https://docs.astral.sh/uv/) with `uvx` on `PATH`. The plugin uses Python 3.11+ (uv can install it).
+
+Claude Code:
 
 ```text
-# Claude Code
 /plugin marketplace add Layer2Networks/advanced-cortex-memory
 /plugin install acm@layer2networks
+```
 
-# Codex CLI (then restart Codex)
+Codex CLI (subject to plugin support in the installed client version):
+
+```text
 codex plugin marketplace add Layer2Networks/advanced-cortex-memory
 codex plugin add acm@layer2networks
 ```
 
-## Quick start (Python 3.11+, offline after install)
+Restart the client. In Claude Code, verify with `claude plugin list` and `claude mcp list`. Test with disposable sample data in a Git project:
+
+1. Ask: **"Save this decision in ACM: we use SQLite WAL for this demo."**
+2. Open a fresh session in the same project.
+3. Ask: **"Load the project briefing and recall our database decision."**
+4. Confirm the project and retrieved decision are correct.
+
+See the [complete install guide](docs/INSTALL.md) for Windows/macOS/Linux setup, verification, update and removal, and troubleshooting. For a manual local server installation, run:
+
 ```bash
 python -m pip install .
-python scripts/demo_two_sessions.py   # two-session restart demo; exit code 0 = all checks passed
+python scripts/demo_two_sessions.py
 ```
-To use it from an MCP client, configure the client to launch `acm-memory` over stdio, using an absolute path. Both environment variables are optional: `ACM_USER_ID` names the user namespace and defaults to the OS account name; `ACM_DB_PATH` defaults to `~/.acm/memory.db`. See [MCP server](docs/MCP_PREVIEW.md).
+
+The default user namespace is the OS account name. `ACM_USER_ID` optionally selects a namespace; `ACM_DB_PATH` optionally changes the DB location. `ACM_USER_ID` is **not authentication**.
+
+## Expectations and security limitations
+
+ACM is a **testing alpha**. Do not store passwords, API keys, production customer data, or other sensitive secrets. Redaction is pattern-based and may miss secrets; ACM does not encrypt its own database, so use OS full-disk encryption. Do **not** expose the stdio server as a network service or use this release for untrusted multi-user operation. A session-start reminder is available in Claude Code; full automatic conversation capture is **not** implemented. Other planned capabilities such as embedding retrieval, learning and remote sync are roadmap items, not guarantees of the current alpha.
+
+See [security requirements](docs/SECURITY.md), [threat model](docs/THREAT_MODEL.md), and [release checklist](docs/RELEASE_CHECKLIST.md).
 
 ## Development
+
 ```bash
 python -m pip install -e ".[dev]"
-python -m ruff check src tests scripts && python -m mypy && python -m pytest -q
+python -m ruff check src tests scripts
+python -m mypy
+python -m pytest -q
 ```
-CI installs from the hash-locked `requirements/ci-py311-linux.lock`. To regenerate it after a dependency change, run this on Linux with Python 3.11: `pip-compile --generate-hashes --allow-unsafe --extra dev --strip-extras --no-emit-index-url -o requirements/ci-py311-linux.lock pyproject.toml`
 
-## Licensing
-All rights reserved pending selection of an open-source license. Do not assume public redistribution permission.
+CI uses hash-locked dependencies at `requirements/ci-py311-linux.lock`. See [testing](docs/TESTING.md), [agent development guidance](AGENTS.md), and [all documentation](docs/README.md).
+
+## Open source and contributions
+
+**We intend to welcome testers and community contributors.** The proposed license is **Apache License 2.0**, subject to corporate approval and dependency/history/security review; it has **not** been applied yet. Do not fork or redistribute the private alpha assuming open-source rights.
+
+When the public testing release is approved, contributions will be welcome through GitHub Issues and reviewed pull requests. Planned areas include installation, documentation, MCP interoperability, tests, security, retrieval quality, and performance. Read [release preparation and contribution expectations](docs/OPEN_SOURCE_RELEASE.md).
+
+## Roadmap
+
+- **v0.1:** local MCP server, SQLite WAL/FTS5, project identity, CRUD, briefing, export, tests and initial client plugins.
+- **v0.2:** local embeddings, hybrid retrieval, lifecycle consolidation and memory graph.
+- **v0.3:** installers, deeper client integrations, optional session capture and backups.
+- **v0.4:** feedback/evaluation and procedural memory.
+- **v0.5:** authenticated remote access, optional sync and dashboard.
+
+**Built by Layer2Networks. Designed for a community that owns its AI memory.**
