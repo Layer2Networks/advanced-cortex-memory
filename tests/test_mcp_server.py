@@ -19,7 +19,7 @@ def test_mcp_tools_round_trip(env):
     mid = server.save_memory(PROJECT, "Decision: SQLite FTS5", "unit test", "decision")
     assert mid
     assert len(server.recall_memory(PROJECT, "SQLite")) == 1
-    assert server.recall_memory("other-project", "SQLite") == []
+    assert server.recall_memory(server.resolve_project("https://example.com/other.git"), "SQLite") == []
     briefing = server.get_project_briefing(PROJECT)
     assert mid in briefing and "source=unit test" in briefing and "untrusted" in briefing
     assert server.delete_memory(PROJECT, mid)
@@ -28,7 +28,7 @@ def test_mcp_tools_round_trip(env):
 
 def test_briefing_limit_validation(env):
     with pytest.raises(ValueError):
-        server.get_project_briefing("project", limit=0)
+        server.get_project_briefing(PROJECT, limit=0)
 
 
 def test_mcp_tool_registration():

@@ -30,6 +30,9 @@ __all__ = [
 SCHEMA_VERSION = 3
 MAX_CONTENT_CHARS = 32_000
 MAX_SOURCE_CHARS = 500
+MAX_ID_CHARS = 128
+# Line breaks (including Unicode ones) and other control characters: never allowed in IDs or source.
+_LINE_BREAK_OR_CONTROL = re.compile(r"[\x00-\x1f\x7f\x85\N{LINE SEPARATOR}\N{PARAGRAPH SEPARATOR}]")
 CATEGORIES = frozenset({"fact", "decision", "preference", "procedure",
                         "observation", "task", "note", "policy"})
 SOURCE_TYPES = frozenset({"user", "agent", "tool", "import"})
@@ -211,9 +214,12 @@ class MemoryStore:
 
     # ------------------------------------------------------------- validation
     @staticmethod
-    def _scope(user_id: str, project_id: str) -> None:
+    def _scope(user_id: str, project_id: str, memory_id: str | None = None) -> None:
         if not user_id or not project_id:
             raise ValueError("User and project IDs are required")
+        for value in (user_id, project_id) if memory_id is None else (user_id, project_id, memory_id):
+            if not isinstance(value, str) or len(value) > MAX_ID_CHARS or _LINE_BREAK_OR_CONTROL.search(value):
+                raise ValueError(f"IDs must be one line of at most {MAX_ID_CHARS} characters")
 
     @staticmethod
     def _validate(content: str, source: str, category: str, source_type: str,
@@ -222,6 +228,8 @@ class MemoryStore:
             raise ValueError("Content, source and valid confidence required")
         if len(content) > MAX_CONTENT_CHARS or len(source) > MAX_SOURCE_CHARS:
             raise ValueError(f"Content limited to {MAX_CONTENT_CHARS} chars, source to {MAX_SOURCE_CHARS}")
+        if _LINE_BREAK_OR_CONTROL.search(source):  # #13 F1: source is rendered inline in briefings
+            raise ValueError("Source must be a single line without control characters")
         if category not in CATEGORIES:
             raise ValueError(f"Unknown category; expected one of {sorted(CATEGORIES)}")
         if source_type not in SOURCE_TYPES:
@@ -273,7 +281,7 @@ class MemoryStore:
                   source: str, confidence: float | None = None, source_type: str = "agent",
                   user_confirmed: bool = False) -> str:
         """Create a new version and mark the old one superseded. Never overwrites history."""
-        self._scope(user_id, project_id)
+        self._scope(user_id, project_id, memory_id)
         with self.db:
             old = self.db.execute(
                 """SELECT category,confidence,version FROM memories
@@ -291,7 +299,7 @@ class MemoryStore:
 
     def delete(self, *, user_id: str, project_id: str, memory_id: str) -> bool:
         """Delete row and FTS entry; audit records the attempt without content. Idempotent."""
-        self._scope(user_id, project_id)
+        self._scope(user_id, project_id, memory_id)
         with self.db:
             result = self.db.execute(
                 "DELETE FROM memories WHERE id=? AND user_id=? AND project_id=?",
@@ -330,7 +338,7 @@ class MemoryStore:
 
     def history(self, *, user_id: str, project_id: str, memory_id: str) -> Rows:
         """Version chain ending at memory_id, newest first, within scope only."""
-        self._scope(user_id, project_id)
+        self._scope(user_id, project_id, memory_id)
         chain: Rows = []
         current: str | None = memory_id
         while current and len(chain) < 1000:
