@@ -75,7 +75,7 @@ Runtime dependency: `mcp>=1.0,<2`. Everything else is the Python standard librar
 | `save_memory(project_id, content, source, category="fact", confidence=0.5)` | Validates, redacts, inserts, audits; returns the id |
 | `recall_memory(project_id, query, limit=20)` | Splits the query into word tokens (at most 12), ORs them as quoted FTS5 terms, ranks by `bm25`, active rows only |
 | `list_memories(project_id, limit=50)` | Newest first, active only |
-| `delete_memory(project_id, memory_id)` | `True` if deleted, otherwise `False`; audited either way |
+| `delete_memory(project_id, memory_id)` | `True` if deleted, otherwise `False`; audited either way. A malformed `memory_id` is rejected first and not audited |
 | `get_project_briefing(project_id, max_tokens=1500, limit=20)` | See below |
 | `export_memories(project_id, format="markdown", include_history=False)` | Oldest first; re-redacted on output; Markdown fences in content are neutralised (U+02CB) |
 
