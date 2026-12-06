@@ -49,8 +49,12 @@ jobs:
       - run: python -m pytest -q
 
   fresh-install:
-    # Documented user install: a non-editable package without dev extras, run outside the source tree.
-    runs-on: ubuntu-latest
+    # Clean non-editable install on each supported desktop platform.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,13 +63,17 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install as a user would
+        shell: bash
         run: |
-          python -m venv /tmp/acm-venv
-          /tmp/acm-venv/bin/python -m pip install .
-          test -x /tmp/acm-venv/bin/acm-memory
-      - name: Demo against the installed package, not the source tree
-        working-directory: /tmp
-        run: |
-          cp "$GITHUB_WORKSPACE/scripts/demo_two_sessions.py" /tmp/demo.py
-          /tmp/acm-venv/bin/python -c "import acm, sys; assert 'site-packages' in acm.__file__, acm.__file__"
-          /tmp/acm-venv/bin/python /tmp/demo.py
+          python -m venv "$RUNNER_TEMP/acm-venv"
+          if [ "$RUNNER_OS" = Windows ]; then
+            VENV_PY="$RUNNER_TEMP/acm-venv/Scripts/python.exe"
+          else
+            VENV_PY="$RUNNER_TEMP/acm-venv/bin/python"
+          fi
+          "$VENV_PY" -m pip install .
+          "$VENV_PY" -m pip check
+          cp scripts/demo_two_sessions.py "$RUNNER_TEMP/demo.py"
+          cd "$RUNNER_TEMP"
+          "$VENV_PY" -c "import acm, importlib.metadata as m; assert 'site-packages' in acm.__file__; assert any(e.name == 'acm-memory' for e in m.entry_points(group='console_scripts'))"
+          "$VENV_PY" demo.py
