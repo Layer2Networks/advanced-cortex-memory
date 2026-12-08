@@ -7,7 +7,7 @@
 **Local-first memory infrastructure for AI agents.**  
 **Your memory. Your infrastructure. Your control.**
 
-Developed by **Layer2Networks, LLC** · and Claude Code... [Project website](https://www.layer2networks.com/ai-plugins/advanced-cortex-memory/)
+Developed by **Layer2Networks, LLC** with **Claude Code** · [Contributors](CONTRIBUTORS.md) · [Project website](https://www.layer2networks.com/ai-plugins/advanced-cortex-memory/)
 
 ACM helps AI coding assistants recover the decisions, project context, constraints, and unfinished work that matter across sessions. Memories live in a local SQLite database under your control. ACM exposes an MCP server that compatible tools can use to save and recall selected context rather than starting from scratch.
 
