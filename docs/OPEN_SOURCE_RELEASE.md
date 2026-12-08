@@ -1,6 +1,6 @@
 # ACM — Open-source testing release plan
 
-**Status: preparation only.** The repository remains private pending release validation. Apache 2.0 has been approved and applied in [LICENSE](../LICENSE).
+**Status: public testing alpha.** The repository is public. Apache 2.0 has been approved and applied in [LICENSE](../LICENSE).
 
 ## Product identity
 
@@ -24,7 +24,7 @@ Before toggling public visibility:
 - [ ] Verify clean installation from an **anonymous clone** on Windows, macOS, and Linux, with explicit version pinning.
 - [ ] Verify GitHub Actions tests, plugin manifest versions, installer steps, and release artifacts/tags; publish a documented alpha release with tested install instructions.
 - [ ] Document the supported clients and avoid claiming ChatGPT Marketplace public availability until independently verified.
-- [ ] Change private-only instructions, install guidance, and readme positioning together with the visibility change.
+- [x] Change private-only instructions, install guidance, and readme positioning together with the visibility change.
 - [ ] Add an explicit user-data warning: local single-user testing only; no encryption in ACM itself, best-effort credential redaction, no independent security audit, no network/multi-user deployment.
 - [ ] Enable forking and contribution workflows after licensing and security review.
 
@@ -36,7 +36,7 @@ The Claude Code plugin includes a session-start reminder; **conversation recordi
 
 ## Testing install and use
 
-Current private-alpha directions (these require private repository access today) are in [INSTALL.md](INSTALL.md). They must be retested after public visibility.
+Install directions are in [INSTALL.md](INSTALL.md). They should be retested on a clean machine now that the repository is public.
 
 Requirements: `uv`/`uvx` in `PATH`; Claude Code or a compatible Codex plugin client; git access to the repository. Python 3.11+ is provisioned by uv.
 

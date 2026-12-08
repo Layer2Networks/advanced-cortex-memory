@@ -17,7 +17,7 @@ Marketplaces: `.claude-plugin/marketplace.json` (Claude Code) and `.agents/plugi
 
 ## Requirements
 - `uv` installed (`uvx` on PATH). The plugin runs `uvx --from git+https://github.com/Layer2Networks/advanced-cortex-memory.git@<ref> acm-memory`, which installs ACM into a cached, isolated environment on first launch (first start can take ~30 s).
-- Git access to this private repository from the machine (credential helper or SSH config that git over HTTPS can use).
+- Network access to GitHub from the machine (the repository is public; no credentials are needed).
 - Python 3.11+ available to uv (uv can fetch one if missing).
 
 ## Install
@@ -50,7 +50,7 @@ The marketplace is this repository, so distribution is a reviewed change on `mas
 3. Run every level of [TESTING.md](TESTING.md), including the live Claude Code install, and record public-safe test evidence.
 4. Merge the PR, tag the commit, and note in the release how users update: `claude plugin marketplace update layer2networks`, then `claude plugin update acm@layer2networks`.
 
-Users need read access to this private repository: add them to the repository or organisation. A public or third-party marketplace listing needs a license decision and owner approval first.
+The repository is public under Apache 2.0, so anyone can add the marketplace. A third-party marketplace listing still needs owner approval.
 
 ## Testing
 See [TESTING.md](TESTING.md) for all levels. Packaging checks:

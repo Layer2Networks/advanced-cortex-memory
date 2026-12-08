@@ -23,7 +23,7 @@ Developed by **Layer2Networks, LLC** with **Claude Code** · [Contributors](CONT
 
 ACM helps AI coding assistants recover the decisions, project context, constraints, and unfinished work that matter across sessions. Memories live in a local SQLite database under your control. ACM exposes an MCP server that compatible tools can use to save and recall selected context rather than starting from scratch.
 
-> **Release status — open-source testing release in preparation.** This repository is currently **private**. The existing code is a **single-user local alpha**, not a public download, production-ready security service, or network/multi-user server. Apache 2.0 has been adopted; public distribution is pending release validation. See [open-source release plan](docs/OPEN_SOURCE_RELEASE.md). See [LICENSE](LICENSE) for the software license.
+> **Release status — public open-source testing alpha.** This repository is **public** under the [Apache License 2.0](LICENSE), and anyone can install and test ACM. The current code is a **single-user local alpha**, not a production-ready security service or a network/multi-user server. See the [open-source release plan](docs/OPEN_SOURCE_RELEASE.md).
 
 ## Why ACM?
 
@@ -46,7 +46,7 @@ Current MCP tools include `resolve_project`, `save_memory`, `recall_memory`, `li
 
 ## Install and test the current alpha
 
-**Currently requires GitHub access to this private repository.** Public installation will be enabled only after license, security, packaging, and clean-install checks pass.
+The repository is public, so no GitHub sign-in is needed to install it.
 
 Requirements: Claude Code or a compatible Codex plugin client; [uv](https://docs.astral.sh/uv/) with `uvx` on `PATH`. The plugin uses Python 3.11+ (uv can install it).
 
@@ -99,9 +99,9 @@ CI uses hash-locked dependencies at `requirements/ci-py311-linux.lock`. See [tes
 
 ## Open source and contributions
 
-**We intend to welcome testers and community contributors.** ACM is licensed under the [Apache License 2.0](LICENSE). Public repository access is pending dependency, history and security review. Contributions are optional; simply using ACM is welcome.
+**Testers and community contributors are welcome.** ACM is licensed under the [Apache License 2.0](LICENSE). Contributions are optional; simply using ACM is welcome.
 
-When the public testing release is approved, contributions will be welcome through GitHub Issues and reviewed pull requests. Planned areas include installation, documentation, MCP interoperability, tests, security, retrieval quality, and performance. Read [release preparation and contribution expectations](docs/OPEN_SOURCE_RELEASE.md).
+Report problems and ideas through GitHub Issues, and send changes as pull requests for review. Planned areas include installation, documentation, MCP interoperability, tests, security, retrieval quality, and performance. Read [release preparation and contribution expectations](docs/OPEN_SOURCE_RELEASE.md).
 
 ## Roadmap
 
