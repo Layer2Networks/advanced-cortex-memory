@@ -4,6 +4,18 @@
   <img src="https://www.layer2networks.com/wp-content/uploads/2026/12/acm-official-transparent.png" alt="ACM — Advanced Cortex Memory, by Layer2Networks" width="280" />
 </p>
 
+<p align="center">
+  <a href="https://github.com/Layer2Networks/advanced-cortex-memory/actions/workflows/python-tests.yml"><img src="https://github.com/Layer2Networks/advanced-cortex-memory/actions/workflows/python-tests.yml/badge.svg?branch=master" alt="Tests"></a>
+  <a href="https://github.com/Layer2Networks/advanced-cortex-memory/actions/workflows/github-code-scanning/codeql"><img src="https://github.com/Layer2Networks/advanced-cortex-memory/actions/workflows/github-code-scanning/codeql/badge.svg" alt="CodeQL"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-blue" alt="License: Apache 2.0"></a>
+  <img src="https://img.shields.io/badge/version-0.1.0a2_alpha-orange" alt="Version 0.1.0a2 alpha">
+  <img src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&amp;logoColor=white" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/MCP-server-8A2BE2" alt="MCP server">
+  <img src="https://img.shields.io/badge/storage-SQLite-003B57?logo=sqlite&amp;logoColor=white" alt="Storage: SQLite">
+  <img src="https://img.shields.io/badge/plugin-Claude_Code-D97757" alt="Claude Code plugin">
+  <img src="https://img.shields.io/badge/plugin-Codex-111111" alt="Codex plugin">
+</p>
+
 **Local-first memory infrastructure for AI agents.**  
 **Your memory. Your infrastructure. Your control.**
 
