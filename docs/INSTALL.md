@@ -2,7 +2,7 @@
 
 This guide takes you from nothing to a working ACM memory in Claude Code in about 10 minutes. ACM ships as a Claude Code **plugin**. The plugin starts the ACM memory server, adds a skill that tells Claude when to restore and save memory, and adds a session-start reminder.
 
-> **Status:** v0.1 private alpha, for a **single trusted user on one machine**. Do not store real passwords, API keys or customer data: redaction is best-effort. See [Security limits](#security-limits).
+> **Status:** v0.1 public testing alpha, for a **single trusted user on one machine**. Do not store real passwords, API keys or customer data: redaction is best-effort. See [Security limits](#security-limits).
 
 ## Before you start
 
@@ -10,7 +10,7 @@ This guide takes you from nothing to a working ACM memory in Claude Code in abou
 |---|---|---|
 | Claude Code | Hosts the plugin | `claude --version` |
 | `uv` (provides `uvx`) | The plugin launches ACM with `uvx`, which installs it into an isolated cache | `uvx --version` |
-| Git access to `Layer2Networks/advanced-cortex-memory` | The repository is private; both the marketplace and the server install come from it | `git ls-remote https://github.com/Layer2Networks/advanced-cortex-memory.git HEAD` |
+| Network access to GitHub | The repository is public; both the marketplace and the server install come from it | `git ls-remote https://github.com/Layer2Networks/advanced-cortex-memory.git HEAD` |
 | An ACM user ID (optional) | Names your memory namespace; defaults to your OS account name. Set one to share memory across clients or machines (see step 3) | `echo $ACM_USER_ID` |
 
 Python 3.11+ is used by uv; uv downloads one if none is installed.
@@ -25,17 +25,15 @@ Python 3.11+ is used by uv; uv downloads one if none is installed.
 
 Open a **new** terminal afterwards and confirm `uvx --version` works. `uvx` must be on the `PATH` that Claude Code starts with; if it is not, the plugin shows `✘ Failed to connect`.
 
-## Step 2: Give git access to the private repository
+## Step 2: Check that you can reach the repository
 
-The simplest route is the GitHub CLI:
+The repository is public, so no sign-in is needed. Confirm git can reach it:
 
 ```bash
-gh auth login        # once, if you are not signed in
-gh auth setup-git    # lets plain git (and therefore uvx and Claude Code) use your gh login
 git ls-remote https://github.com/Layer2Networks/advanced-cortex-memory.git HEAD   # must print a commit hash
 ```
 
-An SSH key or another git credential helper also works, as long as `git ls-remote` over HTTPS succeeds.
+If this fails, check your network, proxy or firewall settings.
 
 ## Step 3 (optional): Choose your ACM user ID
 
@@ -116,7 +114,7 @@ Uninstalling the plugin does **not** delete your memories.
 |---|---|---|
 | `plugin:acm:acm ... ✘ Failed to connect — CONNECTION_CLOSED` | `uvx` not on Claude Code's `PATH` | `uvx --version` in a new terminal; reinstall uv or add it to `PATH`, restart Claude Code |
 | Same error, `uvx` works | `ACM_USER_ID` is set to an invalid value, or (versions before #21) the OS account name has a space | Fix or unset `ACM_USER_ID` (step 3); update the plugin; restart Claude Code |
-| Same error, both fine | No git access to the private repo | `git ls-remote https://github.com/Layer2Networks/advanced-cortex-memory.git HEAD`; run `gh auth setup-git` |
+| Same error, both fine | Git cannot reach GitHub | `git ls-remote https://github.com/Layer2Networks/advanced-cortex-memory.git HEAD`; check network or proxy settings |
 | `/plugin marketplace add` fails to clone | No git access | As above |
 | Claude says it has no memory of something you saved | Different project key (path vs remote), different `ACM_USER_ID`, or different `ACM_DB_PATH` | Use the same three in every session and client |
 | Claude does not use ACM at all | Tools not loaded, or the skill was not triggered | Restart Claude Code; ask *"use the acm-memory skill and load the project briefing"* |

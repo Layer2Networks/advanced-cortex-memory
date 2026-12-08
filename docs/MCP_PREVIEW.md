@@ -3,7 +3,7 @@
 The server speaks MCP over standard input/output; it is not an HTTP endpoint. Clients must launch it using an absolute executable path.
 
 ## Install (Python 3.11+)
-The repository is private, so git access is required. Use a dedicated virtual environment:
+Use a dedicated virtual environment:
 
 ```bash
 python -m venv ~/.acm/venv
